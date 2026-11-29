@@ -28,11 +28,11 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 最后一击自己的全屏后期（{@code UltimateShow#screen}，在过场叠层之前画），只在下令的玩家的画面上：
- * 开演几刻压黑（{@link HeroFinisherTimeline#exposure}），Cut 1 全黑里正中一朵暖金白芯的火苗和几点慢慢浮起的火星，
- * Cut 2 曝光慢慢抬起来、带一点暮色的深蓝，火苗让给世界里掌心的那团火。
+ * 开演几刻压暗（{@link HeroFinisherTimeline#exposure}，压到 {@link HeroFinisherTimeline#DIM}，四周还看得见），
+ * 暗中燃火时掌心一朵暖金白芯的火苗和几点慢慢浮起的火星，渐亮时曝光慢慢抬起来、带一点暮色的深蓝，火苗让给世界里掌心的那团火。
  *
  * <p>火苗是画在屏幕上的图形，但钉在掌心投到屏幕上的那一点、跟着它走（docs/CINEMATICS.md「不要贴在屏幕上的纹理」）。
- * 压黑是一次缓慢的变化；开了「隐藏闪电的闪烁」时压黑用 {@link HeroFinisherTimeline#BLACK_IN_GENTLE} 刻。
+ * 压暗是一次缓慢的变化；开了「隐藏闪电的闪烁」时压暗用 {@link HeroFinisherTimeline#BLACK_IN_GENTLE} 刻。
  */
 @EventBusSubscriber(modid = LogosDimension.ID, value = Dist.CLIENT)
 public final class HeroFinisherScreen {
@@ -75,8 +75,8 @@ public final class HeroFinisherScreen {
         float exposure = HeroFinisherTimeline.exposure(age, gentle);
         float flame = HeroFinisherTimeline.flame(age);
         if (exposure >= 1 && flame <= 0) return;
-        // 暮色：曝光抬到一半时最蓝
-        float dusk = age >= HeroFinisherTimeline.REVEAL ? 4 * exposure * (1 - exposure) * .6f : 0;
+        // 暮色：曝光抬到一半时最蓝，只带一点
+        float dusk = age >= HeroFinisherTimeline.REVEAL ? 4 * exposure * (1 - exposure) * .35f : 0;
         float partial = age - (float) Math.floor(age);
         float[] at = project(show.palm(show.feet(partial)));
         RenderTarget main = mc.getMainRenderTarget();

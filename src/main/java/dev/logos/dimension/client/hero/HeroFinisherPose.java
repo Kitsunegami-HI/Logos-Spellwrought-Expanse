@@ -25,11 +25,11 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
  * 最后一击里主角的姿势：在渲染状态上带一份 {@link HeroCutin.Pose}（连携切入里的玩家用的同一份，由 {@code ChainCutinModelMixin} 套上），
  * 只在这一段放着时、只改渲染状态。身子转到面朝要砸的那一点。
  * <ol>
- *   <li>伸臂托火（Cut 1–2，参考图）：右臂向前水平伸直托着火，左臂垂在身侧，两脚一前一后；</li>
- *   <li>光流灌进来（Cut 3）：站得更开，左臂往后张开压住；</li>
- *   <li>举球（Cut 4）：双臂高举托住头顶的魔弹，仰头；</li>
- *   <li>暴砸（Cut 5）：冲刺时双臂抡过头顶，最后几刻往前下方砸出去；</li>
- *   <li>收势（Cut 6–8）：砸完右臂留在身前，Cut 8 慢慢垂下来，交还原版。</li>
+ *   <li>伸臂托火（暗中燃火、渐亮，参考图）：右臂向前水平伸直托着火，左臂垂在身侧，两脚一前一后；</li>
+ *   <li>光流灌进来（万流归宗）：站得更开，左臂往后张开压住；</li>
+ *   <li>举球（魔弹成型）：双臂高举托住头顶的魔弹，仰头；</li>
+ *   <li>暴砸：冲刺时双臂抡过头顶，最后几刻往前下方砸出去；</li>
+ *   <li>收势（砸下以后）：砸完右臂留在身前，星火归位时慢慢垂下来，交还原版。</li>
  * </ol>
  */
 @EventBusSubscriber(modid = LogosDimension.ID, value = Dist.CLIENT)

@@ -9,6 +9,7 @@ import dev.logos.dimension.ultimate.FinisherTemplate;
 import dev.logos.dimension.ultimate.HeroFinisher;
 import dev.logos.dimension.ultimate.HeroFinisherTimeline;
 import dev.logos.dimension.ultimate.HeroUltimate;
+import dev.logos.dimension.ultimate.UltimateDef;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.world.phys.Vec3;
@@ -19,12 +20,13 @@ class HeroFinisherTimelineTest {
     @Test
     void storyboardTicks() {
         assertEquals(156, LENGTH, "分镜 7.8 秒");
-        assertEquals(99, IMPACT, "Cut 6 第一刻砸下、结算伤害");
+        assertEquals(99, IMPACT, "极远镜第一刻砸下、结算伤害");
         int[] cuts = {IGNITE, REVEAL, CONVERGE, APEX, LUNGE, BLAST, PILLAR, FALL, LENGTH};
         int[] storyboard = {0, 18, 37, 60, 82, 99, 111, 137, 156};
-        assertArrayEquals(storyboard, cuts, "八镜的刻数照分镜稿");
-        assertEquals(5, LUNGE - HUSH, "屏息定格 0.25 秒");
-        assertTrue(APEX < HUSH && THROW < IMPACT && IMPACT < RISE && RISE < PILLAR && FALL < WIPE && WIPE < LENGTH);
+        assertArrayEquals(storyboard, cuts, "八段的刻数照分镜稿（并成四镜以后段落不变）");
+        assertEquals(5, LUNGE - HUSH, "屏息 0.25 秒");
+        assertTrue(APEX < HUSH && THROW < IMPACT && IMPACT < RISE && RISE < PILLAR && PILLAR < FALL);
+        assertTrue(LENGTH - FALL > UltimateDef.HANDOFF, "星火归位那一镜放得下平滑交还");
         HeroFinisher script = new HeroFinisher();
         assertEquals(LENGTH, script.length());
         assertEquals(IMPACT, script.impact());
@@ -39,14 +41,16 @@ class HeroFinisherTimelineTest {
     @Test
     void blackOpeningThenSlowReveal() {
         assertEquals(1, exposure(-1, false));
-        assertEquals(0, exposure(BLACK_IN, false), 1e-6, "压黑");
-        assertEquals(0, exposure(REVEAL - .5f, false), 1e-6, "Cut 1 一直黑着");
-        assertTrue(exposure(2, true) > exposure(2, false), "隐藏闪电的闪烁：压黑慢一点");
-        assertEquals(0, exposure(BLACK_IN_GENTLE, true), 1e-6);
+        assertEquals(DIM, exposure(BLACK_IN, false), 1e-6, "压暗");
+        assertEquals(DIM, exposure(REVEAL - .5f, false), 1e-6, "暗中燃火一直暗着");
+        assertTrue(DIM >= .2f, "只压暗，不压到全黑");
+        assertTrue(exposure(2, true) > exposure(2, false), "隐藏闪电的闪烁：压暗慢一点");
+        assertEquals(DIM, exposure(BLACK_IN_GENTLE, true), 1e-6);
         float prev = 0;
+        for (float a = -1; a <= LENGTH; a += .25f) assertTrue(exposure(a, false) >= DIM - 1e-6, "整段都不比压暗更暗");
         for (float a = REVEAL; a <= CONVERGE; a += .25f) {
             float e = exposure(a, false);
-            assertTrue(e >= prev - 1e-6, "Cut 2 曝光只升不降");
+            assertTrue(e >= prev - 1e-6, "渐亮时曝光只升不降");
             prev = e;
         }
         assertEquals(1, exposure(CONVERGE, false), 1e-6);
@@ -74,14 +78,14 @@ class HeroFinisherTimelineTest {
     @Test
     void flameInTheDark() {
         assertEquals(0, flame(FLAME - .1f));
-        assertTrue(flame(FLAME + 6) > .9f, "全黑里火苗亮着");
+        assertTrue(flame(FLAME + 6) > .9f, "暗里火苗亮着");
         assertEquals(0, flame(CONVERGE), "曝光抬满时让给世界里的火");
     }
 
     @Test
     void orbGrowsIntoAGiantShot() {
         assertEquals(0, orbRadius(FLAME - 1));
-        assertTrue(orbRadius(REVEAL) < .3f, "Cut 2 还是掌心的一朵火");
+        assertTrue(orbRadius(REVEAL) < .3f, "渐亮时还是掌心的一朵火");
         float prev = 0;
         for (float a = CONVERGE; a < APEX + 6; a += .5f) {
             float r = orbRadius(a);
@@ -103,7 +107,7 @@ class HeroFinisherTimelineTest {
         assertEquals(0, pillar(RISE), 1e-6);
         assertEquals(1, pillar(RISE + 8), 1e-6);
         assertEquals(1, pillarFade(PILLAR), 1e-6);
-        assertEquals(0, pillarFade(FALL + 12), 1e-6, "Cut 8 化作星火");
+        assertEquals(0, pillarFade(FALL + 12), 1e-6, "星火归位时化作星火");
     }
 
     @Test
