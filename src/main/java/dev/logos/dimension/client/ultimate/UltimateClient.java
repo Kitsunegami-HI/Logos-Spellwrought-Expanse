@@ -10,6 +10,7 @@ import dev.logos.dimension.client.cutin.HeroCutin;
 import dev.logos.dimension.ultimate.FinisherTemplate;
 import dev.logos.dimension.ultimate.UltimateChain;
 import dev.logos.dimension.ultimate.UltimatePayloads;
+import dev.logos.dimension.ultimate.Ultimates;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -243,6 +244,7 @@ public final class UltimateClient {
     /** 这一段的画面在谁的档案里：同伴的 {@link CompanionStyle#ultimate}，玩家的 {@link HeroCutin#finisher}。 */
     static UltimateShow.Factory factory(String key) {
         if (key.startsWith("hero/")) return HeroCutin.PLAYER.finisher(FinisherTemplate.byId(key.substring("hero/".length())));
+        if (Ultimates.standIns) return StandInShow.POSE;
         return CompanionStyle.of(key).ultimate();
     }
 

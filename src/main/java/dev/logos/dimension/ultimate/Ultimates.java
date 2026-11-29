@@ -62,14 +62,16 @@ public final class Ultimates {
             () -> AttachmentType.builder(() -> UltimateCooldowns.NONE).serialize(UltimateCooldowns.CODEC.fieldOf("ready_at")).copyOnDeath().build());
 
     /**
-     * 同伴的奥义演不演过场（docs/ULTIMATES.md 第三节「同伴的过场先关着」）。现在关着，过场的代码都留着，改成 true 就回来。
-     * 关着时她照样演完她那一段：动作、世界里的特效、伤害、馈赠、接力、排队都不变，下令的玩家和别人一样只看世界里的那一半，
+     * 还没照新写法（亮相，docs/ULTIMATES.md 第三节）重做的同伴，她们的旧过场放不放。现在关着，旧过场的代码都留着，改成 true 就回来。
+     * 关着时旧脚本照样演完她那一段：动作、世界里的特效、伤害、馈赠、接力、排队都不变，下令的玩家和别人一样只看世界里的那一半，
      * 镜头不被接管，不盖叠层和她自己的全屏后期，不闪冲击帧；主人和同伴照常受伤，敌人不定住，别的同伴照常打。
-     * 连携切入和玩家的最后一击不看这个开关，总是有过场。
+     * 有亮相的新脚本（{@link UltimateScript#pose}）、连携切入和玩家的最后一击不看这个开关，总是有过场。
      */
     public static final boolean COMPANION_FILMS = false;
-    /** 此刻用的值：平时就是 {@link #COMPANION_FILMS}，测试里各位角色的过场场景临时打开。每一段开演时定下，演到一半改不影响它。 */
+    /** 此刻用的值：平时就是 {@link #COMPANION_FILMS}，测试里旧过场的场景临时打开。每一段开演时定下，演到一半改不影响它。 */
     public static volatile boolean companionFilms = COMPANION_FILMS;
+    /** 测试用：同伴一律放占位的亮相（{@link StandInUltimate}，客户端配 {@code StandInShow#POSE}），单独测套件。 */
+    public static volatile boolean standIns;
 
     /** 过场期间主人身边、目标身边多远以内的敌人定住（格）。 */
     static final double FREEZE_RADIUS = 24;
@@ -161,14 +163,14 @@ public final class Ultimates {
         return party != null && cinematic(party);
     }
 
-    /** {@code owner} 正在看奥义的过场（同伴的、切入、最后一击）：这时他和他的同伴不受伤，附近的敌人定住。 */
+    /** {@code owner} 正在看奥义的过场（同伴的亮相、切入、最后一击）：这时他和他的同伴不受伤，附近的敌人定住。 */
     public static boolean cinematic(ServerPlayer owner) {
         Party party = PARTIES.get(owner.getUUID());
         return party != null && cinematic(party);
     }
 
     private static boolean cinematic(Party party) {
-        for (UltimateCast cast : party.casts) if (cast.filmed()) return true;
+        for (UltimateCast cast : party.casts) if (cast.posing()) return true;
         return party.chain.phase() == UltimateChain.Phase.CUTIN;
     }
 
@@ -261,7 +263,7 @@ public final class Ultimates {
         if (!pay(owner, cost)) return noMana(owner, pick);
         UltimateChain.Stage stage = party.chain.order(d.id(), present.size(), now);
         owner.setData(COOLDOWNS, owner.getData(COOLDOWNS).with(d.id(), now + ultimate.cooldown()));
-        start(owner, party, pick, d, d.id(), stage, ultimate.script(stage), UltimateTargets.pick(owner, pick));
+        start(owner, party, pick, d, d.id(), stage, standIns ? new StandInUltimate() : ultimate.script(stage), UltimateTargets.pick(owner, pick));
         return Outcome.STARTED;
     }
 
@@ -314,8 +316,10 @@ public final class Ultimates {
 
     private static void start(ServerPlayer owner, Party party, LivingEntity performer, @Nullable CompanionDef def, String key, UltimateChain.Stage stage,
                               UltimateScript script, @Nullable LivingEntity target) {
+        // 过场有几刻：新脚本是它的亮相；没有亮相的旧脚本，最后一击和打开了旧过场时是整段，否则没有过场
+        int pose = script.pose() > 0 ? Math.min(script.pose(), script.length()) : stage.finisher() || companionFilms ? script.length() : 0;
         UltimateCast cast = new UltimateCast(owner, performer, def, key, party.chain, stage, script, owner.getRandom().nextLong(), target,
-                UltimateTargets.aim(owner), stage.finisher() || companionFilms);
+                UltimateTargets.aim(owner), pose);
         party.casts.add(cast);
         PERFORMING.put(performer.getUUID(), cast);
         if (target != null) party.lead = target.getUUID();
@@ -323,7 +327,7 @@ public final class Ultimates {
         script.start(cast);
         if (!stage.finisher()) cast.say("ultimate_cast", LINE_TICKS);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(performer, new UltimatePayloads.Cast(performer.getId(), owner.getId(), key,
-                target == null ? -1 : target.getId(), cast.aim(), stage.index(), stage.finisher(), UltimateDef.condensed(stage), cast.filmed(), stage.members(),
+                target == null ? -1 : target.getId(), cast.aim(), stage.index(), stage.finisher(), cast.condensed(), cast.pose(), stage.members(),
                 cast.seed(), script.length(), script.impact()));
     }
 
