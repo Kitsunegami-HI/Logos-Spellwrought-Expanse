@@ -7,38 +7,40 @@ import net.minecraft.world.phys.Vec3;
  * 玩家空手最后一击「星穹誓约 · 羁绊焚天炮」的时间表（docs/ULTIMATES.md 第六节）：服务端脚本 {@link HeroFinisher} 和客户端画面
  * 按同一张表走，单元测试直接测。都是开演以后的游戏刻，一共 {@link #LENGTH} 刻（7.8 秒），第 {@link #IMPACT} 刻砸下去、结算伤害。
  *
- * <p>八镜：
+ * <p>四镜（试玩反馈「切镜太多、太花」以后从八镜并成四镜，节奏照同伴的亮相：一镜讲清楚一件事，起停都缓，最后平滑地交还镜头）：
  * <ol>
- *   <li>{@link #IGNITE} 暗中燃火：全黑，掌心悄悄燃起一朵火苗；</li>
- *   <li>{@link #REVEAL} 渐亮 · 伸臂托火：曝光慢慢抬起来，侧身伸臂托着火，几道金光交汇到掌心；</li>
- *   <li>{@link #CONVERGE} 万流归宗：参战同伴的光流从四面八方灌进掌心，火球暴涨；</li>
- *   <li>{@link #APEX} 魔弹成型：坍缩成比人大几倍的魔弹，最后 {@link #HUSH} 起屏息定格；</li>
+ *   <li>{@link #IGNITE}–{@link #LUNGE} 蓄力，一镜到底：
+ *     <ul>
+ *       <li>{@link #IGNITE} 暗中燃火：画面压暗，掌心悄悄燃起一朵火苗；</li>
+ *       <li>{@link #REVEAL} 渐亮 · 伸臂托火：曝光慢慢抬起来，侧身伸臂托着火，几道金光交汇到掌心；</li>
+ *       <li>{@link #CONVERGE} 万流归宗：参战同伴的光流从四面八方灌进掌心，火球暴涨；</li>
+ *       <li>{@link #APEX} 魔弹成型：坍缩成比人大几倍的魔弹，{@link #HUSH} 起屏息，镜头停稳；</li>
+ *     </ul></li>
  *   <li>{@link #LUNGE} 倾力暴砸：握着魔弹冲向锁住的目标，最后几刻把它砸出去；</li>
- *   <li>{@link #IMPACT} 极远超广角 · 黑白闪：硬切到几十格外的大远景，满规格的四拍黑白闪；</li>
- *   <li>{@link #PILLAR} 巨型火柱直冲天际：仰拍通天的火柱和云洞；</li>
- *   <li>{@link #FALL} 星火归位：漫天星火落下，镜头推回来，星芒擦镜回到玩家视角。</li>
+ *   <li>{@link #IMPACT}–{@link #FALL} 极远超广角：硬切到几十格外的大远景，一次短的黑白闪；{@link #PILLAR} 前后同一个机位慢慢仰起来看通天的火柱和云洞；</li>
+ *   <li>{@link #FALL} 星火归位：切回主角肩后，火柱化作漫天星火落下，镜头越过头顶、平滑地落回玩家视角。</li>
  * </ol>
  */
 public final class HeroFinisherTimeline {
     /** 一共多少刻。作为主角压轴不受同伴 5.5 秒的限制。 */
     public static final int LENGTH = 156;
-    /** 魔弹砸到目标、结算伤害、满规格黑白闪的那一刻（Cut 6 第一刻）。 */
+    /** 魔弹砸到目标、结算伤害、黑白闪的那一刻（极远镜第一刻）。 */
     public static final int IMPACT = 99;
 
-    /** 每一镜从第几刻开始。 */
+    /** 每一段从第几刻开始（{@link #IGNITE} 到 {@link #LUNGE} 是同一镜，{@link #BLAST} 到 {@link #FALL} 是同一镜）。 */
     public static final int IGNITE = 0, REVEAL = 18, CONVERGE = 37, APEX = 60, LUNGE = 82, BLAST = IMPACT, PILLAR = 111, FALL = 137;
-    /** 火苗在全黑里燃起来的那一刻。 */
+    /** 火苗在暗里燃起来的那一刻。 */
     public static final int FLAME = 6;
-    /** 屏息定格（0.25 秒）：镜头停住，声音抽空。 */
+    /** 屏息（0.25 秒）：镜头停稳，声音抽空。 */
     public static final int HUSH = 77;
     /** 最后几刻魔弹脱手、砸到目标上。 */
     public static final int THROW = 95;
     /** 火柱从地上冲起来的那一刻（黑白闪退去）。 */
     public static final int RISE = 104;
-    /** 擦镜从第几刻开始（一直擦到最后）。 */
-    public static final int WIPE = 144;
-    /** 起手压黑用几刻；开了「隐藏闪电的闪烁」时慢一点，不硬切。 */
-    public static final int BLACK_IN = 3, BLACK_IN_GENTLE = 6;
+    /** 起手压暗用几刻；开了「隐藏闪电的闪烁」时再慢一点。 */
+    public static final int BLACK_IN = 6, BLACK_IN_GENTLE = 10;
+    /** 起手压到多暗（曝光，0 是全黑）：看得清火苗，也还看得见四周。 */
+    public static final float DIM = .25f;
 
     /** 暖金、炽白（分镜的主色）。 */
     public static final int GOLD = 0xFFD166, WHITE = 0xFFFFFF;
@@ -63,22 +65,22 @@ public final class HeroFinisherTimeline {
     }
 
     /**
-     * 画面的曝光（0 全黑、1 原样）：开演几刻里压黑，Cut 1 一直黑着，Cut 2 慢慢抬起来。
-     * {@code gentle}（「隐藏闪电的闪烁」）时压黑用 {@link #BLACK_IN_GENTLE} 刻，不硬切。
+     * 画面的曝光（{@link #DIM} 最暗、1 原样）：开演几刻里压暗，暗中燃火时一直暗着，渐亮时慢慢抬起来。
+     * {@code gentle}（「隐藏闪电的闪烁」）时压暗用 {@link #BLACK_IN_GENTLE} 刻。
      */
     public static float exposure(float age, boolean gentle) {
         if (age < 0 || age >= CONVERGE) return 1;
-        if (age < REVEAL) return 1 - smooth(0, gentle ? BLACK_IN_GENTLE : BLACK_IN, age);
+        if (age < REVEAL) return 1 - (1 - DIM) * smooth(0, gentle ? BLACK_IN_GENTLE : BLACK_IN, age);
         float t = Mth.clamp((age - REVEAL) / (CONVERGE - REVEAL), 0, 1);
         // 先慢后快、最后刹住：火光一点点照亮天空
-        return smooth(0, 1, t * t * (2 - t));
+        return DIM + (1 - DIM) * smooth(0, 1, t * t * (2 - t));
     }
 
-    /** 全黑里那一朵火苗有多亮（屏幕上画的那一层）：燃起来一下，Cut 2 随曝光让给世界里的火。 */
+    /** 暗里那一朵火苗有多亮（屏幕上画的那一层）：燃起来一下，渐亮时随曝光让给世界里的火。 */
     public static float flame(float age) {
         if (age < FLAME || age >= CONVERGE) return 0;
         float pop = smooth(FLAME, FLAME + 4, age);
-        return pop * (1 - exposure(age, false));
+        return pop * (1 - exposure(age, false)) / (1 - DIM);
     }
 
     /** 掌心的火 / 魔弹有多大（半径，格）。 */
@@ -95,7 +97,7 @@ public final class HeroFinisherTimeline {
         return Mth.lerp(smooth(LUNGE, LUNGE + 6, age), 3.1f, 2.5f);
     }
 
-    /** 魔弹从掌心升到头顶前方用了几成（Cut 3 末到 Cut 4 初）。 */
+    /** 魔弹从掌心升到头顶前方用了几成（万流归宗末到魔弹成型初）。 */
     public static float lift(float age) {
         return smooth(APEX - 6, APEX + 6, age);
     }
@@ -118,7 +120,7 @@ public final class HeroFinisherTimeline {
         return 1 - (1 - t) * (1 - t) * (1 - t);
     }
 
-    /** 火柱还剩几成（Cut 8 化作星火散掉）。 */
+    /** 火柱还剩几成（星火归位时化作星火散掉）。 */
     public static float pillarFade(float age) {
         return 1 - smooth(FALL - 4, FALL + 12, age);
     }
@@ -168,7 +170,7 @@ public final class HeroFinisherTimeline {
     }
 
     /**
-     * Cut 6–7 的机位：{@code from} 站哪、{@code look} 看哪（火柱脚下往上一点）、{@code cave} 是不是封闭的洞里。
+     * 极远镜的机位：{@code from} 站哪、{@code look} 看哪（火柱脚下往上一点）、{@code cave} 是不是封闭的洞里。
      * 洞里时镜头退到洞内最远处、压低，仰拍火柱穿顶。
      */
     public record Far(Vec3 from, Vec3 look, boolean cave) {}

@@ -143,7 +143,7 @@ public final class HeroFinisherVfx {
         }
     }
 
-    // ---------------------------------------------------------------- Cut 2：交汇的金光
+    // ---------------------------------------------------------------- 渐亮：交汇的金光
 
     /** 几道斜向的金色光束从主角前方的天上、地下交汇到掌心：一道接一道射进来，光流来了以后淡掉。 */
     private void beams(PoseStack stack, SubmitNodeCollector out, VfxParts.View view, float age, Vec3 feet) {
@@ -173,7 +173,7 @@ public final class HeroFinisherVfx {
         });
     }
 
-    // ---------------------------------------------------------------- Cut 3：同伴的光流
+    // ---------------------------------------------------------------- 万流归宗：同伴的光流
 
     /** 每位参战同伴三股光流，从她身上（看不到她时从四周的天上）弯弯地灌进魔弹；颜色是她的主色，一路有光点往里流。 */
     private void streams(PoseStack stack, SubmitNodeCollector out, VfxParts.View view, float age, Vec3 feet, float partial) {
@@ -243,7 +243,7 @@ public final class HeroFinisherVfx {
         return q[0].scale(v * v * v).add(q[1].scale(3 * v * v * u)).add(q[2].scale(3 * v * u * u)).add(q[3].scale(u * u * u));
     }
 
-    /** Cut 3：主角四周转的白色弧光，脚下一圈圈荡开的气浪。 */
+    /** 万流归宗：主角四周转的白色弧光，脚下一圈圈荡开的气浪。 */
     private void swirl(PoseStack stack, SubmitNodeCollector out, float age, Vec3 feet) {
         if (age < CONVERGE || age > APEX + 6) return;
         float fade = smooth(CONVERGE, CONVERGE + 4, age) * (1 - smooth(APEX, APEX + 6, age));
@@ -340,7 +340,7 @@ public final class HeroFinisherVfx {
         });
     }
 
-    /** Cut 5：握着魔弹冲过去时身后拖出的长长的炽金残影和同伴主色的光带。 */
+    /** 暴砸：握着魔弹冲过去时身后拖出的长长的炽金残影和同伴主色的光带。 */
     private void trail(PoseStack stack, SubmitNodeCollector out, VfxParts.View view, float age, Vec3 feet) {
         if (age < LUNGE || age > IMPACT + 2) return;
         Vec3 c = show.orb(age, feet);
@@ -396,7 +396,7 @@ public final class HeroFinisherVfx {
 
     /**
      * 通天火柱：炽白的芯、暖金的火、外面一层混了同伴主色的光；外缠每位参战同伴一条螺旋光带往上转；冲到顶在云层上捅开一圈云洞；
-     * 地上再推开一圈白色气浪。Cut 8 化作星火散掉。
+     * 地上再推开一圈白色气浪。星火归位时化作星火散掉。
      */
     private void pillar(PoseStack stack, SubmitNodeCollector out, VfxParts.View view, float age, Vec3 p0) {
         float rise = HeroFinisherTimeline.pillar(age), fade = HeroFinisherTimeline.pillarFade(age);
@@ -477,7 +477,7 @@ public final class HeroFinisherVfx {
                 VfxParts.argb(a * .45f, WHITE), VfxParts.argb(0, WHITE)));
     }
 
-    // ---------------------------------------------------------------- Cut 8：星火
+    // ---------------------------------------------------------------- 星火归位：星火
 
     /** 火柱化作漫天落下的暖金星火和同伴主色的光屑；地上的星芒余烬一闪一闪地暗下去。 */
     private void sparks(PoseStack stack, SubmitNodeCollector out, VfxParts.View view, float age, Vec3 p0) {

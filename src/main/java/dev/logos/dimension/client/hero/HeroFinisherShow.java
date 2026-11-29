@@ -12,7 +12,6 @@ import static dev.logos.dimension.ultimate.HeroFinisherTimeline.PILLAR;
 import static dev.logos.dimension.ultimate.HeroFinisherTimeline.REVEAL;
 import static dev.logos.dimension.ultimate.HeroFinisherTimeline.RISE;
 import static dev.logos.dimension.ultimate.HeroFinisherTimeline.THROW;
-import static dev.logos.dimension.ultimate.HeroFinisherTimeline.WIPE;
 
 import dev.logos.dimension.client.camera.CameraDirector;
 import dev.logos.dimension.client.companion.CompanionStyle;
@@ -22,6 +21,7 @@ import dev.logos.dimension.client.ultimate.UltimateShow;
 import dev.logos.dimension.companion.CompanionEntity;
 import dev.logos.dimension.cutin.ChainCutins;
 import dev.logos.dimension.ultimate.HeroFinisherTimeline;
+import dev.logos.dimension.ultimate.UltimateDef;
 import dev.logos.dimension.ultimate.UltimatePayloads;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,8 +40,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * 玩家空手最后一击「星穹誓约 · 羁绊焚天炮」在客户端的画面（docs/ULTIMATES.md 第六节，时间表 {@link HeroFinisherTimeline}）：
  * <ul>
- *   <li>下令的玩家：八镜的分镜运镜（{@link UltimateFilm}），起手的压黑和全黑里的那朵火苗（{@link HeroFinisherScreen}），
- *       最后星芒擦镜回到他自己的视角；</li>
+ *   <li>下令的玩家：四镜的运镜（{@link UltimateFilm}），起手的压暗和暗里的那朵火苗（{@link HeroFinisherScreen}），
+ *       最后镜头平滑地滑回他自己的视角；</li>
  *   <li>所有看得见的人：掌心的火、交汇的金光、参战同伴的光流、魔弹、冲刺的拖光、落点的冲击环、通天火柱、云洞、漫天星火
  *       （{@link HeroFinisherVfx}），以及伸臂托火、举球、暴砸、收势的姿势（{@link HeroFinisherPose}）。</li>
  * </ul>
@@ -157,7 +157,7 @@ public final class HeroFinisherShow implements UltimateShow {
         return film;
     }
 
-    /** 测试用：Cut 6–7 的极远机位（还没到时是 null）。 */
+    /** 测试用：极远镜的机位（还没到时是 null）。 */
     public HeroFinisherTimeline.@Nullable Far far() {
         return far;
     }
@@ -195,7 +195,7 @@ public final class HeroFinisherShow implements UltimateShow {
         return HeroFinisherTimeline.orbRadius(age) * room;
     }
 
-    /** 魔弹在哪：Cut 3 前在掌心；Cut 4 升到头顶前方；Cut 5 握在身前；最后几刻砸到落点。 */
+    /** 魔弹在哪：万流归宗以前在掌心；魔弹成型时升到头顶前方；暴砸时握在身前；最后几刻砸到落点。 */
     Vec3 orb(float age, Vec3 feet) {
         float r = radius(age);
         Vec3 palm = palm(feet);
@@ -224,7 +224,7 @@ public final class HeroFinisherShow implements UltimateShow {
         return at;
     }
 
-    /** Cut 6–7 的极远机位：第一次用到时量一次（之后地形不会变）。 */
+    /** 极远镜的机位：第一次用到时量一次（之后地形不会变）。 */
     HeroFinisherTimeline.Far far(float age) {
         if (far != null) return far;
         Vec3 p = burst(age, 0);
@@ -257,111 +257,87 @@ public final class HeroFinisherShow implements UltimateShow {
         return center.add(fwd.scale(Math.cos(r) * dist)).add(right.scale(Math.sin(r) * dist)).add(0, h, 0);
     }
 
-    // ---------------------------------------------------------------- 分镜
+    // ---------------------------------------------------------------- 分镜（四镜，见 HeroFinisherTimeline）
 
     private UltimateFilm build(UltimateFilm f) {
-        int wipe2 = HeroFinisherTimeline.lerpColor(HeroFinisherTimeline.blend(accents), HeroFinisherTimeline.WHITE, .4f);
-        return f.cut(IGNITE, REVEAL, this::ignite)
-                .cut(REVEAL, CONVERGE, this::reveal)
-                .cut(CONVERGE, APEX, this::surge)
-                .cut(APEX, LUNGE, this::apex)
-                .freeze(HUSH, LUNGE)
+        return f.cut(IGNITE, LUNGE, this::gather)
                 .cut(LUNGE, IMPACT, this::lunge)
-                .cut(IMPACT, PILLAR, this::blast)
-                .cut(PILLAR, FALL, this::pillar)
-                .cut(FALL, LENGTH, this::fall)
-                // Cut 3：光流往掌心灌，细细的白线往里吸
-                .lines(CONVERGE + 2, APEX, 3, UltimateFilm.Lines.CONVERGE, .4f, 0, 0xFFFFFF)
-                // Cut 4：速度线骤然往魔弹中心猛吸，屏息那几刻停住
-                .lines(APEX, HUSH, 2, UltimateFilm.Lines.CONVERGE, .9f, 0, 0x120C08, .5f, .62f)
-                .grade(HUSH, LUNGE, 1, .22f, .45f, 0xFFE2A8, .08f, .55f)
-                // Cut 5：斜着冲下去，粗黑的速度线和方向模糊
-                .blur(LUNGE + 1, IMPACT, 2, UltimateFilm.Blur.DIRECTIONAL, .55f, 32, .5f, .5f)
-                .lines(LUNGE, IMPACT, 2, UltimateFilm.Lines.DIRECTIONAL, .85f, 32, 0x0A0806)
+                .cut(IMPACT, FALL, this::wide)
+                .cut(FALL, LENGTH, this::settle)
+                // 光流往掌心灌：很淡的细白线往里吸（魔弹成型时不再加深色速度线）
+                .lines(CONVERGE + 2, APEX, 5, UltimateFilm.Lines.CONVERGE, .1f, 0, 0xFFFFFF)
+                // 屏息时略压暗、去一点饱和
+                .grade(HUSH - 3, LUNGE, 3, .1f, .2f, 0xFFE2A8, .05f, .3f)
+                // 冲下去：一点往前冲的径向模糊和很淡的速度线
+                .blur(LUNGE + 1, IMPACT, 3, UltimateFilm.Blur.RADIAL, .1f, 0, .5f, .5f)
+                .lines(LUNGE, IMPACT, 3, UltimateFilm.Lines.RADIAL, .1f, 0, 0x0A0806)
                 // 砸下的震动、火柱冲起的余震
-                .shake(IMPACT, IMPACT + 9, 3, .8f)
-                .shake(RISE, RISE + 12, 4, .45f)
-                .wipe(WIPE, LENGTH, UltimateFilm.Wipe.STAR, HeroFinisherTimeline.GOLD, wipe2)
-                .returning(6);
+                .shake(IMPACT, IMPACT + 8, 3, .3f)
+                .shake(RISE, RISE + 10, 4, .15f)
+                .handoff(UltimateDef.HANDOFF);
     }
 
-    /** Cut 1 暗中燃火：贴近掌心极缓推进（画面全黑，只看得到那朵火）。 */
-    private CameraDirector.Aim ignite(UltimateFilm.Shot s) {
-        Vec3 p = palm(feet(partial(s)));
-        Vec3 from = p.subtract(right.scale(s.lerp(2.1f, 1.45f))).add(fwd.scale(.25)).add(0, .08, 0);
-        return s.look(unblocked(p, from), p, 0, 50);
-    }
-
-    /** Cut 2 渐亮 · 伸臂托火：侧身剪影，镜头平稳后拉；略仰，背后是天。主角在画面右边、面朝左，火在左边。 */
-    private CameraDirector.Aim reveal(UltimateFilm.Shot s) {
-        Vec3 feet = feet(partial(s));
-        Vec3 center = feet.add(fwd.scale(.35)).add(0, 1.4, 0);
-        float k = s.ease();
-        Vec3 from = center.subtract(right.scale(Mth.lerp(k, 1.9f, 4.3f))).add(fwd.scale(Mth.lerp(k, .2f, .8f))).add(0, Mth.lerp(k, -.05f, -.5f), 0);
-        return s.look(unblocked(center, from), center.add(0, .25 * k, 0), 0, s.lerp(50, 46));
-    }
-
-    /** Cut 3 万流归宗：绕着主角体侧甩过去、急速后撤，容下越涨越大的光流。 */
-    private CameraDirector.Aim surge(UltimateFilm.Shot s) {
-        float age = s.age();
-        Vec3 feet = feet(partial(s));
-        Vec3 c = orb(age, feet).scale(.6).add(chest(feet).scale(.4));
-        float k = s.easeOut();
-        Vec3 from = orbit(c, Mth.lerp(k, -95, -32), Mth.lerp(k, 4, 9.5f), Mth.lerp(k, .1f, 1.6f));
-        return s.look(unblocked(c, from), c, Mth.lerp(k, -4, 3), Mth.lerp(k, 56, 72));
-    }
-
-    /** Cut 4 魔弹成型 · 屏息定格：贴地低仰的广角，微微推近；主角在下面，魔弹压满画面上方。 */
-    private CameraDirector.Aim apex(UltimateFilm.Shot s) {
+    /**
+     * 蓄力，一镜到底（{@link HeroFinisherTimeline#IGNITE} 到 {@link HeroFinisherTimeline#LUNGE}）：暗里贴在主角左边看着掌心那朵火，
+     * 极缓地推近；火光亮起来时平稳后拉，光流灌进来时绕到他左前方、慢慢压低，最后仰拍举过头顶的魔弹，屏息时停稳。
+     * 每一段都用 {@link UltimateFilm.Shot#between}，段与段接上时速度是 0，看不出顿。
+     */
+    private CameraDirector.Aim gather(UltimateFilm.Shot s) {
         float age = s.age();
         Vec3 feet = feet(partial(s));
         Vec3 orb = orb(age, feet);
-        Vec3 look = chest(feet).lerp(orb, .72);
-        Vec3 from = orbit(feet, -30, s.lerp(10, 8.6f), .35f);
-        return s.look(unblocked(look, from), look, 0, s.lerp(88, 80));
+        float near = s.between(IGNITE, REVEAL), out = s.between(REVEAL - 2, APEX + 6), rest = s.between(APEX + 6, HUSH);
+        float swing = s.between(CONVERGE - 6, APEX + 8), low = s.between(REVEAL, APEX + 10), wide = s.between(REVEAL + 4, APEX + 8);
+        float dist = Mth.lerp(rest, Mth.lerp(out, Mth.lerp(near, 1.9f, 1.6f), 9), 8.4f);
+        // 绕着身子和掌心之间那一点：方位 -84 是左边，-32 是左前方
+        Vec3 center = feet.add(fwd.scale(.5)).add(right.scale(.15));
+        Vec3 from = orbit(center, Mth.lerp(swing, -84, -32), dist, 0).add(0, Mth.lerp(low, 1.48f, .45f), 0);
+        Vec3 look = chest(feet).lerp(orb, Mth.lerp(swing, 1, .72f));
+        return s.look(unblocked(look, from), look, 0, Mth.lerp(rest, Mth.lerp(wide, 50, 78), 75));
     }
 
-    /** Cut 5 倾力暴砸：贴在主角斜后上方高速俯冲，画面歪着，越冲越广。 */
+    /** 倾力暴砸：跟在主角斜后上方一起冲，看着魔弹、慢慢移到落点，视野略放宽。 */
     private CameraDirector.Aim lunge(UltimateFilm.Shot s) {
         float age = s.age();
         Vec3 feet = feet(partial(s));
         Vec3 orb = orb(age, feet);
         Vec3 p = burst(age, partial(s)).add(0, 1, 0);
-        Vec3 from = feet.subtract(fwd.scale(3.4)).subtract(right.scale(1.3)).add(0, 3.1, 0);
-        Vec3 look = orb.lerp(p, .3 + .45 * s.easeIn());
-        return s.look(unblocked(chest(feet), from), look, s.lerp(-9, -15), Mth.lerp(s.easeIn(), 76, 98));
+        float k = s.smooth();
+        Vec3 from = feet.subtract(fwd.scale(3.5)).subtract(right.scale(1.2)).add(0, 2.9, 0);
+        Vec3 look = orb.lerp(p, .3 + .4 * k);
+        return s.look(unblocked(chest(feet), from), look, 0, s.lerp(70, 80, k));
     }
 
-    /** Cut 6 极远超广角：硬切到爆发点斜上方几十格外的大远景（洞里时退到洞内最远处），满规格黑白闪在服务端放。 */
-    private CameraDirector.Aim blast(UltimateFilm.Shot s) {
-        HeroFinisherTimeline.Far f = far(s.age());
-        return s.look(f.from(), f.look(), 0, 82);
-    }
-
-    /** Cut 7 巨型火柱直冲天际：同一个远处的机位慢慢仰起来，从地面看到火柱捅开的云洞。 */
-    private CameraDirector.Aim pillar(UltimateFilm.Shot s) {
-        HeroFinisherTimeline.Far f = far(s.age());
-        Vec3 p = burst(s.age(), 0);
-        float k = s.ease();
-        Vec3 top = f.cave() ? f.look().add(0, 1.5, 0) : p.add(0, HeroFinisherVfx.HEIGHT * .62, 0);
-        Vec3 from = f.from().lerp(p.add(0, f.from().y - p.y, 0), .06 * k);
-        return s.look(from, f.look().lerp(top, k), 0, s.lerp(82, 86));
-    }
-
-    /** Cut 8 星火归位：从远处高空平滑飞回战场正中，落到主角斜前方；最后星芒擦镜回到玩家视角。 */
-    private CameraDirector.Aim fall(UltimateFilm.Shot s) {
+    /**
+     * 极远超广角（{@link HeroFinisherTimeline#IMPACT} 到 {@link HeroFinisherTimeline#FALL}）：硬切到爆发点斜上方几十格外的大远景
+     * （洞里时退到洞内最远处），火柱冲起来时同一个机位慢慢仰起来，从地面看到火柱捅开的云洞，然后停住。
+     */
+    private CameraDirector.Aim wide(UltimateFilm.Shot s) {
         float age = s.age();
         HeroFinisherTimeline.Far f = far(age);
+        Vec3 p = burst(age, 0);
+        float k = s.between(RISE, PILLAR + 10);
+        Vec3 top = f.cave() ? f.look().add(0, 1.5, 0) : p.add(0, HeroFinisherVfx.HEIGHT * .62, 0);
+        Vec3 from = f.from().lerp(p.add(0, f.from().y - p.y, 0), .05 * k);
+        return s.look(from, f.look().lerp(top, k), 0, Mth.lerp(k, 80, 84));
+    }
+
+    /**
+     * 星火归位（{@link HeroFinisherTimeline#FALL} 到最后）：切回主角肩后（和极远机位同一边，不越轴），主角在画面下三分之一，
+     * 火柱在他前面化作星火；停一会儿以后升起来越过他头顶、仰看落下来的星火，最后 {@link UltimateDef#HANDOFF} 刻从头顶上方平滑地落回眼睛。
+     * 交还是从机位直线滑回眼睛：从身后滑回去会贴着后脑勺穿进头里，从头顶上方落下来头一直在画面外面。
+     */
+    private CameraDirector.Aim settle(UltimateFilm.Shot s) {
+        float age = s.age();
         Vec3 feet = feet(partial(s));
         Vec3 p = burst(age, 0);
-        float k = HeroFinisherTimeline.smooth(FALL, WIPE + 4, age);
-        Vec3 near = orbit(feet, -38, 3.8f, 1.5f);
-        Vec3 high = f.from().lerp(near, .5).add(0, f.cave() ? 0 : 14, 0);
-        // 二次贝塞尔：从远处高空弧线落下来
-        Vec3 from = f.from().scale((1 - k) * (1 - k)).add(high.scale(2 * k * (1 - k))).add(near.scale(k * k));
-        Vec3 look = (f.cave() ? f.look() : p.add(0, 30, 0)).lerp(feet.add(0, 1.2, 0), k);
-        if (k > .85f) from = unblocked(chest(feet), from);
-        return s.look(from, look, 0, Mth.lerp(k, 84, 60));
+        HeroFinisherTimeline.Far f = far(age);
+        float side = f.from().subtract(p).dot(right) < 0 ? -1 : 1;
+        float push = s.between(FALL, FALL + 6), up = s.between(FALL + 3, LENGTH - UltimateDef.HANDOFF + 6);
+        float back = Mth.lerp(up, Mth.lerp(push, 3.6f, 3.2f), -.3f);
+        Vec3 from = feet.subtract(fwd.scale(back)).add(right.scale(side * Mth.lerp(up, 1.4f, .2f))).add(0, Mth.lerp(up, 2, 3.1f), 0);
+        Vec3 look = p.add(0, f.cave() ? Mth.lerp(up, 2.2f, 2.6f) : Mth.lerp(up, 3.2f, 4.5f), 0);
+        return s.look(unblocked(chest(feet), from), look, 0, 70);
     }
 
     private static float partial(UltimateFilm.Shot s) {

@@ -38,8 +38,8 @@ import net.neoforged.neoforge.common.Tags;
 
 /**
  * 玩家空手的最后一击「星穹誓约 · 羁绊焚天炮」在服务端的一半（docs/ULTIMATES.md 第六节，时间表 {@link HeroFinisherTimeline}）：
- * 面朝锁住的目标，Cut 5 握着魔弹冲过去（最多 {@link HeroFinisherTimeline#MAX_LUNGE} 格，路上有悬崖、岩浆、墙就停在前面），
- * 第 {@link HeroFinisherTimeline#IMPACT} 刻砸下：结算伤害、给下令的玩家放满规格的四拍黑白闪；随后 Logos 的 {@code PillarBurst} 冲天而起。
+ * 面朝锁住的目标，暴砸那一镜握着魔弹冲过去（最多 {@link HeroFinisherTimeline#MAX_LUNGE} 格，路上有悬崖、岩浆、墙就停在前面），
+ * 第 {@link HeroFinisherTimeline#IMPACT} 刻砸下：结算伤害、给下令的玩家放一次两拍的短黑白闪；随后 Logos 的 {@code PillarBurst} 冲天而起。
  * 镜头、魔弹、光流、通天火柱这些画面在客户端（{@code HeroFinisherShow}），所有看得见的人都有世界里的那一半。
  *
  * <p>伤害：{@link StandInFinisher#base}（{@code max(近战攻击, 法强 × 6)}）经 {@link UltimateCast#hit} 乘最后一击的倍率、吃满全队留下的馈赠；
@@ -142,7 +142,8 @@ public final class HeroFinisher implements UltimateScript {
         LivingEntity target = cast.target();
         Vec3 at = ground(level, cast.aim());
         burst = at;
-        ScreenEffects.flash(owner, ScreenFlash.at(CameraPoint.world(at.add(0, 1.5, 0))));
+        // 一次短的黑白闪：发光一拍、剪影一拍（试玩反馈后期太花，从默认五拍减下来）
+        ScreenEffects.flash(owner, ScreenFlash.at(CameraPoint.world(at.add(0, 1.5, 0))).frames(ScreenFlash.Frame.GLOW, ScreenFlash.Frame.SILHOUETTE));
         sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 6, .5f);
         sound(level, at, SoundEvents.LIGHTNING_BOLT_THUNDER, 8, .6f);
         sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 4, .55f);

@@ -12,6 +12,7 @@ import dev.logos.dimension.client.ultimate.UltimateClient;
 import dev.logos.dimension.client.ultimate.UltimateFilm;
 import dev.logos.dimension.ultimate.HeroFinisherTimeline;
 import dev.logos.dimension.ultimate.UltimateChain;
+import dev.logos.dimension.ultimate.UltimateDef;
 import dev.logos.dimension.ultimate.Ultimates;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -28,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * 白瓷台上两位同伴放完连携、切入换场进汇流以后按奥义键（默认 C）：
  * <ul>
  * <li>{@code hero_finisher_film}：靶子头顶有誓约锁定的星芒；最后一击打中锁住的靶子，游戏放慢到每秒 2 刻（截一张图要一百多毫秒，慢一点才每刻都截得到），从下令起每刻截一张
- *     （{@code hero_finisher_frame_NNN}），拿 tools/frames_to_gif.py 拼成动图看节奏和运镜；全黑起手画了；镜头一直没塞进方块；放完回到玩家视角；</li>
+ *     （{@code hero_finisher_frame_NNN}），拿 tools/frames_to_gif.py 拼成动图看节奏和运镜；压暗起手画了；硬切不超过三次；镜头一直没塞进方块；最后平滑地滑回玩家视角；</li>
  * <li>{@code hero_finisher_no_target}：没有靶子，朝准星前方的地面放完整段，不卡死、回到常态；</li>
  * <li>{@code hero_finisher_cave}：台子罩在一间矮石屋里，极远机位退不出去时改洞内退距，镜头不穿进墙和屋顶。</li>
  * </ul>
@@ -37,6 +38,12 @@ public abstract class HeroFinisherViews extends UltimateViews {
     private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
     /** 镜头每一帧落在方块里的次数、极远镜那几刻看到的机位。 */
     static int buried;
+    /** 镜头一帧里跳了一大截（硬切）的次数、交还那几刻里一帧最多挪了多远、上一帧的机位。 */
+    static int cuts;
+    static float handoffStep;
+    static @Nullable Vec3 lastCam;
+    /** 一帧里挪了这么远就算硬切（格）：镜头跟着冲刺的主角走，一刻最多一格多。 */
+    static final double CUT = 3;
     static @Nullable Vec3 farFrom;
     static boolean farCave;
     static float health1;
@@ -67,6 +74,9 @@ public abstract class HeroFinisherViews extends UltimateViews {
         s.step("清零镜头的记录", ctx -> {
             buried = 0;
             farFrom = null;
+            cuts = 0;
+            handoffStep = 0;
+            lastCam = null;
         });
         // 按下去一直按着，直到过场开始：按下的那一刻客户端就把令发出去了，过场一开始镜头会把按键放掉，等不到「看到按下了」
         return s.step("放最后一击：按下奥义键", ctx -> UltimateClient.KEY.setDown(true))
@@ -100,7 +110,7 @@ public abstract class HeroFinisherViews extends UltimateViews {
         return s.step("停止记镜头", ctx -> recording = false);
     }
 
-    /** 这一帧的镜头：在方块里就记一次；极远镜（Cut 6–7）记下机位。 */
+    /** 这一帧的镜头：在方块里就记一次；极远镜记下机位；数硬切；交还那几刻里一帧挪了多远。 */
     static void record() {
         var mc = Minecraft.getInstance();
         if (mc.level == null || !CameraDirector.active()) return;
@@ -111,6 +121,12 @@ public abstract class HeroFinisherViews extends UltimateViews {
             LOGGER.warn("最后一击的镜头塞进了方块：第 {} 刻，{}", CameraDirector.age(), cam);
         HeroFinisherShow show = show();
         int age = CameraDirector.age();
+        if (lastCam != null && age > 0) {
+            double step = cam.distanceTo(lastCam);
+            if (step > CUT) cuts++;
+            if (age >= HeroFinisherTimeline.LENGTH - UltimateDef.HANDOFF) handoffStep = Math.max(handoffStep, (float) step);
+        }
+        lastCam = cam;
         if (show != null && show.far() != null && age >= HeroFinisherTimeline.BLAST && age < HeroFinisherTimeline.FALL) {
             farFrom = cam;
             farCave = show.far().cave();
@@ -142,7 +158,12 @@ public abstract class HeroFinisherViews extends UltimateViews {
                     .step("记下压黑画了几次", ctx -> passes = HeroFinisherScreen.passes());
             finisher(s);
             filmChecked(s, "hero_finisher_frame", HeroFinisherTimeline.LENGTH + 4, 2)
-                    .check("全黑起手、火苗画了", ctx -> HeroFinisherScreen.passes() > passes)
+                    .check("压暗起手、火苗画了", ctx -> HeroFinisherScreen.passes() > passes)
+                    .check("硬切不超过三次（蓄力 → 暴砸 → 极远 → 归位）", ctx -> {
+                        LOGGER.info("最后一击的硬切 {} 次，交还时一帧最多挪 {} 格", cuts, handoffStep);
+                        return cuts <= 3;
+                    })
+                    .check("最后平滑地滑回玩家视角", ctx -> handoffStep < .6f)
                     .checkServer("打中了锁住的靶子", ctx -> foeHealth() < health1)
                     .check("极远镜退到了几十格外", ctx -> farFrom != null && !farCave && foe != null
                             && farFrom.distanceTo(foe.position()) >= HeroFinisherTimeline.CAVE_BELOW);
