@@ -2,6 +2,7 @@ package dev.logos.dimension.client.companion;
 
 import dev.logos.dimension.client.cutin.CutinMotes;
 import dev.logos.dimension.client.cutin.CutinShot;
+import dev.logos.dimension.client.ultimate.PosedShow;
 import dev.logos.dimension.client.ultimate.UltimateFilm;
 import dev.logos.dimension.client.ultimate.UltimateShow;
 import dev.logos.dimension.companion.CompanionOutfit;
@@ -124,8 +125,9 @@ public record CompanionStyle(int accent, int accentDeep, int gold, int cool, int
                 }
                 return c;
             }, 28, new CutinShot(38, .2f, 4, 5, 0), new CutinMotes(CutinMotes.Kind.LEAF, 0xA8F0C6)),
-            // 奥义「万分之一 · 世界树祈愿矢」的画面：种子破土、抽枝化箭、满弓、莲华化雨、圣箭贯地，叶片擦镜（docs/ELF_PRINCESS_COMPANION.md 第 11 节）
-            PrincessUltimateShow::begin);
+            // 奥义「万分之一 · 世界树祈愿矢」的画面（docs/ELF_PRINCESS_COMPANION.md 第 11 节）：一镜到底的亮相——镜头从脚下的新苗
+            // 沿着弓身慢慢升到她脸上，停在满弓——交还以后在玩家视角里放箭、莲华化雨、圣箭贯地
+            PosedShow.of(PrincessUltimateShow::pose, PrincessUltimateShow::posed));
 
     /**
      * 琥珀：温室午后的咖啡色到深棕，琥珀色当主色，金线，奶油色正文，被动能力用淡紫（星辰花）；纹是一只琥珀色的猫爪按在圆形炼成阵上。

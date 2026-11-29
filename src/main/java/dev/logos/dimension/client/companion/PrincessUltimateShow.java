@@ -5,6 +5,7 @@ import dev.logos.dimension.client.camera.CameraDirector;
 import dev.logos.dimension.client.ultimate.UltimateFilm;
 import dev.logos.dimension.client.ultimate.UltimateShow;
 import dev.logos.dimension.companion.PrincessUltimatePlan;
+import dev.logos.dimension.ultimate.UltimateDef;
 import dev.logos.dimension.ultimate.UltimatePayloads;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -39,6 +40,8 @@ public final class PrincessUltimateShow implements UltimateShow {
 
     final UltimatePayloads.Cast cast;
     final PrincessUltimatePlan.Timeline plan;
+    /** 这是亮相（{@link #pose}）：世界里只画新苗、藤蔓、脚下的莲华和搭在弓上的箭。 */
+    final boolean posing;
     /** 开演时定下的几何：她脚下、往目标的方向、右手边、贯地的中心、法阵中心、种子、搭箭的地方、主箭射向哪。 */
     final Vec3 feet, dir, side, center, apex, seed, nock, aim;
     final double height;
@@ -46,9 +49,10 @@ public final class PrincessUltimateShow implements UltimateShow {
     float age;
     private @Nullable UltimateFilm film;
 
-    private PrincessUltimateShow(UltimatePayloads.Cast cast, Vec3 feet, Vec3 facing, double height) {
+    private PrincessUltimateShow(UltimatePayloads.Cast cast, PrincessUltimatePlan.Timeline plan, boolean posing, Vec3 feet, Vec3 facing, double height) {
         this.cast = cast;
-        this.plan = PrincessUltimatePlan.timeline(cast.condensed());
+        this.plan = plan;
+        this.posing = posing;
         this.feet = feet;
         this.center = cast.aim();
         this.dir = PrincessUltimatePlan.toward(feet, center, facing);
@@ -60,14 +64,42 @@ public final class PrincessUltimateShow implements UltimateShow {
         this.aim = apex.subtract(nock).normalize();
     }
 
-    /** 她档案里的工厂（{@code CompanionStyle.PRINCESS}）。 */
-    public static @Nullable UltimateShow begin(UltimatePayloads.Cast cast) {
+    /** 开一段：几何按她此刻站的地方和开演时定下的目标算（同服务端）。 */
+    private static @Nullable PrincessUltimateShow open(UltimatePayloads.Cast cast, PrincessUltimatePlan.Timeline plan, boolean posing) {
         var level = Minecraft.getInstance().level;
         if (level == null) return null;
         Entity her = level.getEntity(cast.performer());
         Vec3 feet = her != null ? her.position() : cast.aim();
         Vec3 facing = her != null ? her.getLookAngle() : new Vec3(0, 0, 1);
-        PrincessUltimateShow show = new PrincessUltimateShow(cast, feet, facing, PrincessUltimatePlan.height(level, cast.aim()));
+        return new PrincessUltimateShow(cast, plan, posing, feet, facing,
+                PrincessUltimatePlan.height(level, cast.aim(), PrincessUltimatePlan.maxHeight(plan)));
+    }
+
+    /**
+     * 亮相（现在用的写法，{@code CompanionStyle.PRINCESS} 里 {@code PosedShow} 的前一半）：一镜到底，世界里画新苗、藤蔓、
+     * 脚下的莲华、搭在弓上的箭（所有看得见她的人都看得到）。
+     */
+    public static @Nullable UltimateShow pose(UltimatePayloads.Cast cast) {
+        PrincessUltimateShow show = open(cast, PrincessUltimatePlan.POSING, true);
+        if (show == null) return null;
+        UltimateFilm film = show.take();
+        if (film.play()) show.film = film;
+        PrincessUltimateFx.add(show);
+        return show;
+    }
+
+    /** 亮相以后在玩家视角里那一段（{@code PosedShow} 的后一半）：只画世界里的东西，不接管镜头。 */
+    public static @Nullable UltimateShow posed(UltimatePayloads.Cast cast) {
+        PrincessUltimateShow show = open(cast, PrincessUltimatePlan.POSED, false);
+        if (show == null) return null;
+        PrincessUltimateFx.add(show);
+        return show;
+    }
+
+    /** 旧写法的整段过场（完整版、缩短版），留着没删；她的档案现在不用它。 */
+    public static @Nullable UltimateShow begin(UltimatePayloads.Cast cast) {
+        PrincessUltimateShow show = open(cast, PrincessUltimatePlan.timeline(cast.condensed()), false);
+        if (show == null) return null;
         UltimateFilm film = show.plan.sprouts() ? show.full() : show.condensed();
         if (film.play()) show.film = film;
         PrincessUltimateFx.add(show);
@@ -84,10 +116,10 @@ public final class PrincessUltimateShow implements UltimateShow {
         this.age = age;
     }
 
-    /** Cut 1 种子破土：四周彻底压黑，只在新苗那一点留一圈（{@link PrincessUltimateScreen}）。只有本机玩家的过场在放时画。 */
+    /** 旧写法 Cut 1 种子破土：四周彻底压黑，只在新苗那一点留一圈（{@link PrincessUltimateScreen}）。只有本机玩家的过场在放时画；亮相里不画。 */
     @Override
     public void screen(UltimatePayloads.Cast cast, float age) {
-        if (film == null || UltimateFilm.playing() != film || !plan.sprouts()) return;
+        if (posing || film == null || UltimateFilm.playing() != film || !plan.sprouts()) return;
         if (age >= MACRO && age < plan.grow()) PrincessUltimateScreen.spotlight(seed.add(0, .36, 0), 1);
     }
 
@@ -102,7 +134,33 @@ public final class PrincessUltimateShow implements UltimateShow {
         return film;
     }
 
-    // ---------------------------------------------------------------- 分镜
+    // ---------------------------------------------------------------- 亮相：一镜到底
+
+    /**
+     * 亮相的一镜（docs/ELF_PRINCESS_COMPANION.md 第 11 节）：从她左前方贴着地面看脚下破土的新苗（她在后面合手祈愿），
+     * 藤蔓往上长时镜头跟着沿藤蔓、弓身慢慢升起、拉开，停在她的脸和拉满的弓上（左前方的四分之三侧脸）；最后 16 刻绕到主人那一边，
+     * 从那里往外退回玩家视角。不切镜、不抖、不定格，没有速度线、模糊、擦镜，只轻轻压暗、加一点暗角。
+     */
+    private UltimateFilm take() {
+        float pose = cast.pose();
+        return UltimateFilm.of(cast)
+                .grade(0, pose, 8, .1f, .1f, MINT, .05f, .5f)
+                .take(s -> {
+                    // 两段升：新苗 → 她手里（藤蔓长上去、化成箭），手 → 脸（举弓、拉满）
+                    float up1 = s.between(5, PrincessUltimatePlan.POSE_NOCK + 4), up2 = s.between(PrincessUltimatePlan.POSE_NOCK + 2, 42);
+                    // 拉满以后在她脸上多停一会儿（如箭在弦），交还开始了才绕到主人那一边
+                    float back = s.between(pose - UltimateDef.HANDOFF - 2, pose - 3);
+                    Vec3 sprout = seed.add(0, .22, 0), hands = s.body(.66f), face = s.body(.9f);
+                    Vec3 look = s.lerp(s.lerp(sprout, hands, up1), face, up2);
+                    float yaw = s.lerp(s.lerp(-24, -36, up1), -46, up2);
+                    yaw = s.lerp(yaw, UltimateFilm.Shot.arc(yaw, s.home()), back);
+                    float distance = s.lerp(s.lerp(1.25f, 2.1f, up1), 2.5f, up2) + back * .8f;
+                    float rise = s.lerp(s.lerp(.2f, .1f, up1), .06f, up2);
+                    return s.look(s.orbit(look, yaw, distance, rise), look, 0, s.lerp(44, 50, up2));
+                });
+    }
+
+    // ---------------------------------------------------------------- 旧写法的分镜
 
     /** 闭幕压到全黑用几刻，之后硬切到 Cut 1 的微距。 */
     static final float MACRO = 3;
