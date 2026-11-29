@@ -85,6 +85,14 @@ public final class PrincessUltimateFx {
         void all() {
             float a = s.age;
             PrincessUltimatePlan.Timeline p = s.plan;
+            if (s.posing) {
+                // 亮相：新苗、藤蔓、脚下的莲华、搭在弓上的箭（亮相里不放箭）
+                sprout(a, p);
+                vine(a, p);
+                ring(a, p);
+                bow(a, p);
+                return;
+            }
             if (p.sprouts()) {
                 sprout(a, p);
                 vine(a, p);
@@ -177,8 +185,11 @@ public final class PrincessUltimateFx {
         // ---------------------------------------------------------------- 莲华光环
 
         private void ring(float a, PrincessUltimatePlan.Timeline p) {
-            if (a < p.ring() || a > p.release() + 8) return;
-            float open = VfxParts.smooth(p.ring(), p.ring() + 5, a), fade = 1 - VfxParts.smooth(p.release(), p.release() + 8, a);
+            // 亮相里莲华开到亮相的最后 8 刻淡掉；旧的整段过场里放箭以后淡掉；亮相以后那一段没有（亮相里开过了）
+            if (p.ring() < 0) return;
+            int gone = s.posing ? p.length() : p.release() + 8;
+            if (a < p.ring() || a > gone) return;
+            float open = VfxParts.smooth(p.ring(), p.ring() + 5, a), fade = 1 - VfxParts.smooth(gone - 8, gone, a);
             float k = open * fade;
             Vec3 c = s.feet.add(0, .03, 0);
             float spin = a * .02f;
@@ -193,14 +204,16 @@ public final class PrincessUltimateFx {
                     Vec3 tipDir = out.scale(Math.cos(Math.toRadians(35))).add(UP.scale(Math.sin(Math.toRadians(35))));
                     Vec3 tangent = new Vec3(-out.z, 0, out.x);
                     Vec3 base = c.add(out.scale(.45 * open));
+                    // 亮相里镜头离莲华近，收着点
+                    float bright = s.posing ? .32f : .55f;
                     petal(false, base, tipDir, tangent, .55f * open, .26f * open, VfxParts.argb(.35f * k, DEEP));
-                    petal(true, base, tipDir, tangent, .55f * open, .26f * open, VfxParts.argb(.55f * k, i % 2 == 0 ? LIGHT : GOLD));
+                    petal(true, base, tipDir, tangent, .55f * open, .26f * open, VfxParts.argb(bright * k, i % 2 == 0 ? LIGHT : GOLD));
                 }
             }
             // 生命光环一圈往外荡到十六格
             float w = (a - p.ring()) / 10f;
             if (w < 1) ground(true, RING, c.add(0, .02, 0), (float) (.5 + (PrincessUltimatePlan.HEAL_RADIUS - .5) * (1 - (1 - w) * (1 - w))), 0,
-                    VfxParts.argb(.7f * (1 - w) * (1 - w), LIGHT));
+                    VfxParts.argb((s.posing ? .4f : .7f) * (1 - w) * (1 - w), LIGHT));
         }
 
         // ---------------------------------------------------------------- 放箭的音爆环
@@ -218,23 +231,25 @@ public final class PrincessUltimateFx {
 
         // ---------------------------------------------------------------- 主箭
 
-        private void arrow(float a, PrincessUltimatePlan.Timeline p) {
+        /** 搭在弓上的那一支：藤蔓收成的箭从收拢的地方挪到她手里，跟着她拉弓瞄的方向（她的视线）。 */
+        private void bow(float a, PrincessUltimatePlan.Timeline p) {
             float formed = p.sprouts() ? VfxParts.smooth(p.nock() - 2, p.nock() + 1, a) : 1;
+            if (formed <= .003f) return;
+            float onBow = p.sprouts() ? VfxParts.smooth(p.nock(), p.nock() + 3, a) : 1;
+            Vec3 at = s.nock.add(s.aim.scale(.25)), h = s.aim;
+            var her = Minecraft.getInstance().level.getEntity(s.cast.performer());
+            if (her != null) {
+                float pt = a - (float) Math.floor(a);
+                Vec3 view = her.getViewVector(pt);
+                at = at.lerp(her.getEyePosition(pt).add(0, -.18, 0).add(view.scale(.5)), onBow);
+                h = h.scale(1 - onBow).add(view.scale(onBow)).normalize();
+            }
+            shaft(at, h, PrincessUltimatePlan.ARROW_SHORT, formed * (1 - .35f * onBow), false);
+        }
+
+        private void arrow(float a, PrincessUltimatePlan.Timeline p) {
             if (a < p.release()) {
-                // 搭在弓上：藤蔓收成的那一支，沿着她瞄的方向
-                // 搭在弓上：藤蔓收成的那一支，从收拢的地方挪到她手里，跟着她拉弓瞄的方向
-                if (formed > .003f) {
-                    float onBow = p.sprouts() ? VfxParts.smooth(p.nock(), p.nock() + 3, a) : 1;
-                    Vec3 at = s.nock.add(s.aim.scale(.25)), h = s.aim;
-                    var her = Minecraft.getInstance().level.getEntity(s.cast.performer());
-                    if (her != null) {
-                        float pt = a - (float) Math.floor(a);
-                        Vec3 view = her.getViewVector(pt);
-                        at = at.lerp(her.getEyePosition(pt).add(0, -.18, 0).add(view.scale(.5)), onBow);
-                        h = h.scale(1 - onBow).add(view.scale(onBow)).normalize();
-                    }
-                    shaft(at, h, PrincessUltimatePlan.ARROW_SHORT, formed * (1 - .35f * onBow), false);
-                }
+                bow(a, p);
                 return;
             }
             float fade = 1 - VfxParts.smooth(p.impact() + 4, p.impact() + 14, a);

@@ -5,6 +5,7 @@ import dev.logos.dimension.camera.CameraPoint;
 import dev.logos.dimension.item.LogosNatureBridge;
 import dev.logos.dimension.screenfx.ScreenEffects;
 import dev.logos.dimension.screenfx.ScreenFlash;
+import dev.logos.dimension.ultimate.PosedUltimate;
 import dev.logos.dimension.ultimate.RelayGift;
 import dev.logos.dimension.ultimate.UltimateCast;
 import dev.logos.dimension.ultimate.UltimateChain;
@@ -78,6 +79,11 @@ public final class PrincessUltimate implements UltimateScript {
     private float power = 1;
     private int trail;
     private long seedValue;
+    /** 几何和她的样子定下了没有（亮相和后面那一段共用一份）；这一段演到第几刻（自己的刻数）。 */
+    private boolean ready;
+    private int age;
+    /** 她的亮相动作（tools/princess_ultimate_pose.py 写进她的动画文件）：从祈愿慢慢转成拉弓的架势，停在满弓。 */
+    static final String POSE_CLIP = "ult_pose";
     /** 光矢追谁（第一支落下时挑好）；没有敌人时是空的，落在地上。 */
     private final List<LivingEntity> rain = new ArrayList<>();
     private final Vec3[] landed = new Vec3[PrincessUltimatePlan.RAIN];
@@ -91,9 +97,18 @@ public final class PrincessUltimate implements UltimateScript {
         return new PrincessUltimate(PrincessUltimatePlan.FULL);
     }
 
-    /** 缩短版（连携里第二位起）。 */
+    /** 缩短版（旧写法，连携里第二位起）。 */
     public static PrincessUltimate condensed() {
         return new PrincessUltimate(PrincessUltimatePlan.CONDENSED);
+    }
+
+    /**
+     * 现在用的写法（docs/ULTIMATES.md 第三节「亮相」）：{@link PrincessUltimatePlan#POSE} 刻的亮相（{@link Pose}），
+     * 镜头交还以后在玩家视角里放箭、莲华化雨、圣箭贯地（{@link PrincessUltimatePlan#POSED}）。单人和连携里的每一位都演这一段。
+     */
+    public static UltimateScript posed() {
+        PrincessUltimate action = new PrincessUltimate(PrincessUltimatePlan.POSED);
+        return new PosedUltimate(PrincessUltimatePlan.POSE, action.new Pose(), action);
     }
 
     public PrincessUltimatePlan.Timeline plan() {
@@ -112,9 +127,24 @@ public final class PrincessUltimate implements UltimateScript {
 
     @Override
     public void start(UltimateCast cast) {
-        ElfPrincessCompanion c = (ElfPrincessCompanion) cast.companion();
+        // 接在亮相后面时，开演的那些亮相里已经做过了（她已经拉满）
+        if (ready) return;
+        ElfPrincessCompanion c = setup(cast);
         if (c == null) return;
         ServerLevel level = cast.level();
+        // 完整版先合手祈愿（种子破土、抽枝时），缩短版一上来就是满弓
+        if (plan.sprouts()) c.mood.play("act_pray", plan.nock());
+        else draw(c, level, level.getGameTime());
+    }
+
+    /**
+     * 开演时定下的几何（目标中心、方向、法阵、种子、搭箭的地方）和她的样子：停下、放下手上别的事、拿出弓、一下子转向目标。
+     * 亮相和后面那一段共用，只做一次。
+     */
+    private @Nullable ElfPrincessCompanion setup(UltimateCast cast) {
+        if (!(cast.companion() instanceof ElfPrincessCompanion c)) return null;
+        ServerLevel level = cast.level();
+        ready = true;
         c.getNavigation().stop();
         c.bow.cancel();
         c.magic.cancel();
@@ -125,32 +155,38 @@ public final class PrincessUltimate implements UltimateScript {
         power = c.spellPower();
         center = cast.aim();
         dir = PrincessUltimatePlan.toward(c.position(), center, c.getLookAngle());
-        apex = PrincessUltimatePlan.apex(center, PrincessUltimatePlan.height(level, center));
+        apex = PrincessUltimatePlan.apex(center, PrincessUltimatePlan.height(level, center, PrincessUltimatePlan.maxHeight(plan)));
         seed = PrincessUltimatePlan.seed(c.position(), dir);
         nock = PrincessUltimatePlan.nock(c.position(), dir);
         trail = -50_000_000 - (c.getId() & 0xFFFFF) * 16;
         seedValue = cast.seed();
-        // 完整版先合手祈愿（种子破土、抽枝时），缩短版一上来就是满弓
-        if (plan.sprouts()) c.mood.play("act_pray", plan.nock());
-        else draw(c, level, level.getGameTime());
+        // 一下子转向目标（身子、头一起，上一帧也摆好，不让客户端插值甩过去）：亮相的镜头按开演时的朝向摆
+        float yaw = yaw();
+        c.setYRot(yaw);
+        c.yBodyRot = c.yBodyRotO = yaw;
+        c.setYHeadRot(yaw);
+        c.yHeadRotO = yaw;
+        return c;
     }
 
     @Override
     public void tick(UltimateCast cast, int t) {
         ElfPrincessCompanion c = (ElfPrincessCompanion) cast.companion();
+        age = t;
         if (c == null) return;
         ServerLevel level = cast.level();
         long now = level.getGameTime();
         c.getNavigation().stop();
         c.setDeltaMovement(c.getDeltaMovement().multiply(0, 1, 0));
-        face(c, t < plan.nock() ? seed : t < plan.plunge() ? apex : center);
+        face(c, t < plan.nock() ? seed : t < plan.plunge() ? apex : center, 90);
         c.fought(now);
 
         if (t == plan.seed()) sprout(level);
         if (t == plan.grow()) grow(level);
         if (plan.sprouts() && t >= plan.grow() && t < plan.nock()) vine(level, (t - plan.grow()) / (float) (plan.nock() - plan.grow()));
         if (t == plan.nock() && plan.sprouts()) draw(c, level, now);
-        if (t == plan.ring()) ring(cast, c, level);
+        if (t == plan.ring()) ring(cast, c, level, true);
+        if (plan == PrincessUltimatePlan.POSED && t == PrincessUltimatePlan.POSED_SHIELD) shields(cast, c, level);
         if (t == plan.full()) full(c, level, now);
         if (t > plan.full() && t < plan.release() && (t - plan.full()) % 3 == 0) riser(level, c, (t - plan.full()) / (float) (plan.release() - plan.full()));
         if (t == plan.release()) release(c, level);
@@ -174,12 +210,13 @@ public final class PrincessUltimate implements UltimateScript {
             ItemStack bow = c.getMainHandItem();
             bow.remove(Worldtree.DRAW.get());
             if (c.isUsingItem()) c.stopUsingItem();
+            if (c.move().startsWith(POSE_CLIP)) c.setMove("");
             c.mood.cut();
         }
-        // 被打断时，还在天上飞的光矢收掉拖尾
+        // 被打断时，还在天上飞的光矢收掉拖尾（用这一段自己的刻数：接在亮相后面时 cast.age() 是从亮相算的）
         if (interrupted) {
             ServerLevel level = cast.level();
-            for (int k = 0; k < PrincessUltimatePlan.RAIN; k++) if (cast.age() > plan.launch(k) && cast.age() < plan.land(k))
+            for (int k = 0; k < PrincessUltimatePlan.RAIN; k++) if (age > plan.launch(k) && age < plan.land(k))
                 Vfx.trailEnd(level, trail - k, apex, Element.LIFE, false);
         }
     }
@@ -189,20 +226,71 @@ public final class PrincessUltimate implements UltimateScript {
         return new ForestBlessing(cast.stage().index(), cast.owner().getUUID(), power);
     }
 
+    // ---------------------------------------------------------------- 亮相
+
+    /**
+     * 亮相的 {@link PrincessUltimatePlan#POSE} 刻（docs/ELF_PRINCESS_COMPANION.md 第 11 节）：开演时一下子转向目标、合手祈愿，
+     * 她左前方的新苗破土、抽枝，藤蔓螺旋着长到她手里化成一支箭；她接过来慢慢转成拉弓的架势（{@link #POSE_CLIP}），
+     * 脚下莲华绽开（回血、清负面、护盾），搭箭、举弓、拉满，之后停在满弓（如箭在弦）。不打人、不挪地方；
+     * 箭在镜头交还以后才放（{@link PrincessUltimatePlan#POSED}）。新苗、藤蔓、箭、莲华由客户端照同一张表画。
+     */
+    final class Pose implements PosedUltimate.Posing {
+        @Override
+        public void start(UltimateCast cast) {
+            ElfPrincessCompanion c = setup(cast);
+            if (c != null) c.mood.play("act_pray", PrincessUltimatePlan.POSE_NOCK + 1);
+        }
+
+        @Override
+        public void tick(UltimateCast cast, int t) {
+            if (!(cast.companion() instanceof ElfPrincessCompanion c)) return;
+            ServerLevel level = cast.level();
+            long now = level.getGameTime();
+            c.getNavigation().stop();
+            c.setDeltaMovement(c.getDeltaMovement().multiply(0, 1, 0));
+            c.fought(now);
+            // 祈愿时低头看着新苗；接过箭平视目标；搭上箭以后视线慢慢抬到天上（渲染器跟着视线把弓举起来）
+            if (t < PrincessUltimatePlan.POSE_NOCK) face(c, seed, 90);
+            else if (t < PrincessUltimatePlan.POSE_DRAW) face(c, center.add(0, 1.2, 0), 8);
+            else face(c, apex, 4);
+            if (t == PrincessUltimatePlan.POSE_SEED) sprout(level);
+            if (t == PrincessUltimatePlan.POSE_GROW) grow(level);
+            if (t > PrincessUltimatePlan.POSE_GROW && t < PrincessUltimatePlan.POSE_NOCK)
+                vine(level, (t - PrincessUltimatePlan.POSE_GROW) / (float) (PrincessUltimatePlan.POSE_NOCK - PrincessUltimatePlan.POSE_GROW));
+            if (t == PrincessUltimatePlan.POSE_NOCK) {
+                c.setMove(POSE_CLIP + "|" + now + "|1|false");
+                c.mood.play("face_determined", PrincessUltimatePlan.POSE + plan.length());
+                sound(level, nock, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.2f);
+            }
+            if (t == PrincessUltimatePlan.POSE_RING) ring(cast, c, level, false);
+            if (t == PrincessUltimatePlan.POSE_DRAW) draw(c, level, now);
+            if (t == PrincessUltimatePlan.POSE_FULL) full(c, level, now);
+            if (t > PrincessUltimatePlan.POSE_FULL && (t - PrincessUltimatePlan.POSE_FULL) % 5 == 0)
+                riser(level, c, (t - PrincessUltimatePlan.POSE_FULL) / (float) (PrincessUltimatePlan.POSE - PrincessUltimatePlan.POSE_FULL));
+        }
+    }
+
     // ---------------------------------------------------------------- 她的样子
 
-    /** 身子正对着目标，视线看着 {@code at}（拉弓时渲染器按视线把两臂连着弓抬起来）。 */
-    private void face(ElfPrincessCompanion c, Vec3 at) {
-        float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+    /**
+     * 每刻按住：身子正对着开演时的方向（她的看向控制会把她慢慢拧回主人那边），视线看着 {@code at}，每刻最多抬 {@code pitch} 度
+     * （拉弓时渲染器按视线把两臂连着弓抬起来，慢慢抬就是慢慢举弓）。
+     */
+    private void face(ElfPrincessCompanion c, Vec3 at, float pitch) {
+        float yaw = yaw();
         c.setYRot(yaw);
         c.yBodyRot = yaw;
         c.setYHeadRot(yaw);
-        c.getLookControl().setLookAt(at.x, at.y, at.z, 360, 90);
+        c.getLookControl().setLookAt(at.x, at.y, at.z, 360, pitch);
+    }
+
+    private float yaw() {
+        return (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
     }
 
     /** 搭箭、开始拉：弓上凝出虚影箭（同她平时拉弓），表情认真起来。 */
     private void draw(ElfPrincessCompanion c, ServerLevel level, long now) {
-        c.mood.play("face_determined", plan.length() - plan.nock());
+        c.mood.play("face_determined", PrincessUltimatePlan.POSE + plan.length());
         ItemStack bow = c.getMainHandItem();
         bow.set(Worldtree.DRAW.get(), WorldtreeDraw.begin(now, false));
         c.startUsingItem(InteractionHand.MAIN_HAND);
@@ -213,7 +301,8 @@ public final class PrincessUltimate implements UltimateScript {
     private void full(ElfPrincessCompanion c, ServerLevel level, long now) {
         ItemStack bow = c.getMainHandItem();
         WorldtreeDraw draw = bow.get(Worldtree.DRAW.get());
-        if (draw != null && !draw.hasFull()) bow.set(Worldtree.DRAW.get(), draw.withFull(now));
+        if (draw == null || draw.hasFull()) return;
+        bow.set(Worldtree.DRAW.get(), draw.withFull(now));
         sound(level, nock, SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), 1, .9f);
     }
 
@@ -252,15 +341,17 @@ public final class PrincessUltimate implements UltimateScript {
 
     // ---------------------------------------------------------------- 莲华光环：回血、清负面、护盾
 
-    private void ring(UltimateCast cast, ElfPrincessCompanion c, ServerLevel level) {
+    /** 莲华光环：回血、清负面；{@code shield} 时同时上护盾（旧的整段过场），否则护盾等镜头交还以后（{@link #shields}）。 */
+    private void ring(UltimateCast cast, ElfPrincessCompanion c, ServerLevel level, boolean shield) {
         sound(level, c.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4f, 1.1f);
         sound(level, c.position(), SoundEvents.BEACON_POWER_SELECT, .7f, 1.6f);
         Vec3 from = c.getEyePosition();
         for (LivingEntity e : allies(level, cast.owner(), c.position(), PrincessUltimatePlan.HEAL_RADIUS)) {
             e.heal((float) (PrincessUltimatePlan.HEAL * power));
             for (Holder<MobEffect> bad : CLEANSED) e.removeEffect(bad);
-            shield(e, (float) (PrincessUltimatePlan.SHIELD * power), level.getGameTime());
-            Vfx.burst(level, e, from, Element.LIFE, Vfx.Burst.HEAL);
+            if (shield) shield(e, (float) (PrincessUltimatePlan.SHIELD * power), level.getGameTime());
+            // 亮相里镜头正贴着她的脸：她自己身上不放治疗的爆发（满屏的叶子），别人照放
+            if (shield || e != c) Vfx.burst(level, e, from, Element.LIFE, Vfx.Burst.HEAL);
             // 她自己身上不冒：这一镜镜头贴着她拍
             if (e != c) PrincessMagic.around(level, ParticleTypes.HAPPY_VILLAGER, e, 6);
         }
@@ -270,6 +361,17 @@ public final class PrincessUltimate implements UltimateScript {
             double a = Math.PI * 2 * i / 24;
             level.sendParticles(ParticleTypes.CHERRY_LEAVES, at.x + Math.cos(a) * 2, at.y + .15, at.z + Math.sin(a) * 2, 0, Math.cos(a), .05, Math.sin(a), .5);
         }
+    }
+
+    /** 亮相以后给莲华光环照顾到的那些人上护盾（同一圈人：她身边 16 格内的，加上主人和在场的同伴）。 */
+    private void shields(UltimateCast cast, ElfPrincessCompanion c, ServerLevel level) {
+        Vec3 from = c.getEyePosition();
+        for (LivingEntity e : allies(level, cast.owner(), c.position(), PrincessUltimatePlan.HEAL_RADIUS)) {
+            shield(e, (float) (PrincessUltimatePlan.SHIELD * power), level.getGameTime());
+            // 主人这时在第一人称里操作：护盾的六边形爆发贴着镜头会糊满画面，他身上不放（Logos 照样画护盾的球）
+            if (e != cast.owner()) Vfx.burst(level, e, from, Element.LIFE, Vfx.Burst.WARD);
+        }
+        sound(level, c.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.4f);
     }
 
     /**
@@ -293,6 +395,7 @@ public final class PrincessUltimate implements UltimateScript {
         ItemStack bow = c.getMainHandItem();
         bow.remove(Worldtree.DRAW.get());
         if (c.isUsingItem()) c.stopUsingItem();
+        if (c.move().startsWith(POSE_CLIP)) c.setMove("");
         sound(level, nock, SoundEvents.ARROW_SHOOT, 1.6f, .75f);
         sound(level, nock, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.6f);
         // 弓弦弹出一圈音爆：垂直于箭的方向的一圈光点
