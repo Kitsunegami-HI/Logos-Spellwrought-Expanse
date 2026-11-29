@@ -10,6 +10,7 @@ import dev.logos.dimension.dissolve.DissolveShape;
 import dev.logos.dimension.dissolve.Dissolving;
 import dev.logos.dimension.foxfire.FoxfireCue;
 import dev.logos.dimension.foxfire.FoxfireFlame;
+import dev.logos.dimension.ultimate.PosedUltimate;
 import dev.logos.dimension.ultimate.UltimateDef;
 import dev.logos.lang.Spell;
 import dev.logos.runtime.Casting;
@@ -70,8 +71,12 @@ public class LacertaCompanion extends CompanionEntity implements ManaVessel {
             LacertaStats.SEAL_POWER, LacertaStats.BOND_HEALTH, LacertaStats.BOND_ATTACK, LacertaStats.BOND_POWER, .5, .125, 2, 9);
     /** 龙眠多久（5 分钟）；契印（鳞之契）面板上画几枚（盖得再多也照样长，见 {@link LacertaStats}）。 */
     public static final int REST_TICKS = 6000, MAX_SEALS = 9;
-    /** 奥义（docs/ULTIMATES.md，docs/LACERTA_COMPANION.md 第 22 节）：绯穹裁决 · 炽龙裂地破。冷却 40 秒、基准耗魔 320；完整版 107 刻、缩短版 44 刻。 */
-    public static final UltimateDef ULTIMATE = new UltimateDef(800, 320, LacertaUltimate::full, LacertaUltimate::condensed);
+    /**
+     * 奥义（docs/ULTIMATES.md，docs/LACERTA_COMPANION.md 第 22 节）：绯穹裁决 · 炽龙裂地破。冷却 40 秒、基准耗魔 320。
+     * 先是 {@link LacertaUltimatePose#POSE} 刻的亮相，镜头交还以后她原来那一段（{@link LacertaUltimate#full}）在玩家视角里演。
+     */
+    public static final UltimateDef ULTIMATE = new UltimateDef(800, 320,
+            () -> new PosedUltimate(LacertaUltimatePose.POSE, new LacertaUltimatePose(), LacertaUltimate.full()));
     /** 入场（模型 summon，3.7 秒）多长、落地在第几刻（land 标记 0.9 秒）。 */
     static final int SUMMON_TICKS = 74, SUMMON_LAND = 18;
     /** 龙眠：挨了致命一下以后停多久（受击）、「最后的骑士」多长（模型 death 5.8 秒）、化作火星散去多久。 */
@@ -318,6 +323,15 @@ public class LacertaCompanion extends CompanionEntity implements ManaVessel {
         String[] p = s.split("\\|");
         long age = level().getGameTime() - entityData.get(SEAL_AT);
         return age < Integer.parseInt(p[2]) ? p[0] : "";
+    }
+
+    /** 契印的动作 {@code clip} 正在播的话，播到第几刻（带帧内插值）；没在播是 -1。客户端也能用（奥义亮相的龙炎跟着它）。 */
+    public float sealAge(String clip, float partialTick) {
+        String s = entityData.get(SEAL_CLIP);
+        if (s.isEmpty()) return -1;
+        String[] p = s.split("\\|");
+        float age = level().getGameTime() - entityData.get(SEAL_AT) + partialTick;
+        return p[0].equals(clip) && age >= 0 && age < Integer.parseInt(p[2]) ? age : -1;
     }
 
     // ---------------------------------------------------------------- 剑、翅膀、坐着（同步给客户端）
@@ -664,6 +678,8 @@ public class LacertaCompanion extends CompanionEntity implements ManaVessel {
         }
         mana = Math.min(maxMana, mana + regen / 20);
         blade.tick(level);
+        // 剑在手上却没在出招、也没在演奥义（亮相里被打断）：收起来
+        if (swordShown() && !blade.drawn() && !dev.logos.dimension.ultimate.Ultimates.performing(this)) setSwordShown(false);
         tickFlame(level, now);
         if (p != null) {
             rest.tick(level, p, now);

@@ -2,11 +2,13 @@ package dev.logos.dimension.companion;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.logos.dimension.ultimate.PosedUltimate;
 import dev.logos.dimension.ultimate.UltimateChain;
 import dev.logos.dimension.ultimate.UltimateDef;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -136,6 +138,45 @@ class LacertaUltimateTest {
         // 坠下慢慢挪到下劈起势、砍下正好在出手那一刻砍中
         double atStrike = LacertaUltimate.OVERHEAD + .15 * (b.strike() - b.dive()) / 20.0;
         assertTrue(atStrike < .37, "砍下之前还举在头顶");
+    }
+
+    @Test void posedFollowsTheRules() {
+        var posed = new PosedUltimate(LacertaUltimatePose.POSE, new LacertaUltimatePose(), LacertaUltimate.full());
+        assertEquals(List.of(), UltimateDef.problems(posed), "亮相的规矩：亮相时长、伤害在交还以后、亮相以后不太长");
+        assertEquals(LacertaUltimatePose.POSE, posed.pose());
+        assertEquals(LacertaUltimatePose.POSE + LacertaUltimate.Beats.FULL.impact(), posed.impact(), "裂地往后挪了亮相那几刻");
+        assertEquals(LacertaUltimatePose.POSE + LacertaUltimate.Beats.FULL.length(), posed.length());
+    }
+
+    @Test void poseTimeline() {
+        int pose = LacertaUltimatePose.POSE;
+        assertTrue(pose >= 40 && pose <= 70, "亮相一般 40–70 刻：" + pose);
+        assertTrue(0 < LacertaUltimatePose.OVERHEAD && LacertaUltimatePose.OVERHEAD < LacertaUltimatePose.LOWER
+                && LacertaUltimatePose.LOWER < LacertaUltimatePose.SET, "举剑、转身、定住按顺序");
+        assertTrue(LacertaUltimatePose.SET <= pose - UltimateDef.HANDOFF, "交还镜头之前就定住在蓄势的那一下");
+        assertTrue(LacertaUltimatePose.IGNITE >= LacertaUltimatePose.OVERHEAD, "剑举过头顶以后龙炎才燃起");
+    }
+
+    @Test void poseClipIsSlowAndInPlace() throws Exception {
+        JsonObject clip = animations().getAsJsonObject(LacertaUltimatePose.CLIP);
+        assertNotNull(clip, "动画文件里有亮相那一段");
+        assertEquals("hold_on_last_frame", clip.get("loop").getAsString(), "播完停在蓄势的那一下");
+        double length = clip.get("animation_length").getAsDouble();
+        assertEquals(LacertaUltimatePose.SET / 20.0, length, .1, "动作播完的那一刻就是定住的那一刻");
+        JsonObject bones = clip.getAsJsonObject("bones");
+        for (String face : new String[]{"Eyes", "LeftEyelid", "Mouth", "MouthDefault", "EyeBrow"})
+            assertFalse(bones.has(face), "表情由 face_battle 管：" + face);
+        // 不大幅位移：整个人最多压低几像素，不往前后左右挪
+        JsonObject all = bones.getAsJsonObject("AllBody");
+        if (all != null && all.has("position")) {
+            for (var e : all.getAsJsonObject("position").entrySet()) {
+                var v = e.getValue().getAsJsonObject().getAsJsonArray("post");
+                assertEquals(0, v.get(0).getAsDouble(), 1e-6);
+                assertEquals(0, v.get(2).getAsDouble(), 1e-6);
+                assertTrue(Math.abs(v.get(1).getAsDouble()) < 6, "压低重心几像素：" + v);
+            }
+        }
+        assertTrue(bones.has("Weapon") && bones.has("RightArm") && bones.has("WingRootR") && bones.has("WingRootL"), "剑、手臂、双翼都在动");
     }
 
     @Test void nameAndLines() throws Exception {

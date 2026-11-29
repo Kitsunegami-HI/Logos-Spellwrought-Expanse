@@ -363,6 +363,8 @@ public final class CompanionClient {
         private static final DataTicket<Float> SWORD = DataTicket.create("logos_dimension_lacerta_sword", Float.class);
         private static final DataTicket<Boolean> APPEAR = DataTicket.create("logos_dimension_lacerta_sword_appear", Boolean.class);
         private static final DataTicket<Integer> ID = DataTicket.create("logos_dimension_lacerta_id", Integer.class);
+        /** 奥义亮相里剑上的龙炎燃到几成（0–1，{@link LacertaUltimatePoseShow#flare}）。 */
+        private static final DataTicket<Float> FLARE = DataTicket.create("logos_dimension_lacerta_flare", Float.class);
 
         /** 巨龙形态（这一帧画哪个模型）。 */
         private static final DataTicket<Boolean> DRAGON = DataTicket.create("logos_dimension_lacerta_dragon", Boolean.class);
@@ -438,6 +440,7 @@ public final class CompanionClient {
             state.addGeckolibData(SWORD, sword == null ? -2f : sword[0]);
             state.addGeckolibData(APPEAR, sword != null && sword[1] > 0);
             state.addGeckolibData(ID, animatable.getId());
+            state.addGeckolibData(FLARE, LacertaUltimatePoseShow.flare(animatable, partialTick));
         }
 
         @Override
@@ -446,7 +449,8 @@ public final class CompanionClient {
             if (info.getOrDefaultGeckolibData(SWORD, -2f) <= -2) return;
             GeoBone weapon = info.model().boneLookup().get().get("Weapon");
             if (weapon != null) info.addPerBoneRender(weapon, (i, bone, out) -> CrimsonOnBone.submit(i.poseStack(), out, i.packedLight(),
-                    i.getOrDefaultGeckolibData(SWORD, -1f), i.getOrDefaultGeckolibData(APPEAR, true), "lacerta" + i.getOrDefaultGeckolibData(ID, 0)));
+                    i.getOrDefaultGeckolibData(SWORD, -1f), i.getOrDefaultGeckolibData(APPEAR, true), "lacerta" + i.getOrDefaultGeckolibData(ID, 0),
+                    i.getOrDefaultGeckolibData(ID, 0), i.getOrDefaultGeckolibData(FLARE, 0f)));
         }
     }
 

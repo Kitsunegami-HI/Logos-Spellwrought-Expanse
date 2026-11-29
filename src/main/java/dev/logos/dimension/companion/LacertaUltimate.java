@@ -222,7 +222,8 @@ public final class LacertaUltimate implements UltimateScript {
         if (c.isDragonForm()) c.dragon.revert(level, cast.owner());
         c.rest.rise(level, true);
         c.flight.land();
-        c.blade.drop();
+        // 亮相里剑已经拿在手上（没走招式），这时不收不拔，免得交还那一下剑重新凝一遍
+        if (c.blade.drawn()) c.blade.drop();
         // 契印的动作盖在所有动画上面：掌心龙息停下、振翼之类的动作收掉（逆鳞的加成照旧）
         c.seal.stopBreath(level);
         c.playSeal("", 0, 0, 0);

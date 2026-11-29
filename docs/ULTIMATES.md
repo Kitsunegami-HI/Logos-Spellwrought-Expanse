@@ -78,7 +78,7 @@ WINDOW ──在场的全放过了、都演完了──▶ CUTIN ──第 26 �
 | 精灵公主 | 40 秒，300；完整版 104 刻（第 79 刻出手）、缩短版 44 刻（第 30 刻）；馈赠森之加护（[ELF_PRINCESS_COMPANION.md](ELF_PRINCESS_COMPANION.md) 第 11 节） | `ElfPrincessCompanion.ULTIMATE` |
 | 白梅「狐嫁入 · 水镜形代断」 | 冷却 35 秒，基准耗魔 260；完整版 107 刻、第 78 刻出手，缩短版 44 刻、第 24 刻出手（[SHIRAUME_COMPANION.md](SHIRAUME_COMPANION.md) 第 11 节） | `ShiraumeCompanion.ULTIMATE` |
 | 琥珀 | 35 秒，280；完整版 106 刻（第 75 刻出手）、缩短版 42 刻（第 26 刻），馈赠「炼金回流」 | `KohakuCompanion.ULTIMATE`（`KohakuUltimate`，见 [KOHAKU_COMPANION.md](KOHAKU_COMPANION.md) 第 20 节） |
-| 拉塞塔 | 40 秒，320 | `LacertaCompanion.ULTIMATE` |
+| 拉塞塔「绯穹裁决 · 炽龙裂地破」 | 40 秒，320；亮相 64 刻（双翼展开、举剑、龙炎顺着剑身燃起、转身蓄势），交还以后她原来那一段 107 刻在玩家视角里演，第 127 刻裂地出手；馈赠「龙炎碎甲」（[LACERTA_COMPANION.md](LACERTA_COMPANION.md) 第 22 节） | `LacertaCompanion.ULTIMATE`（`LacertaUltimatePose` + `LacertaUltimate`） |
 
 - **冷却**：记在主人身上（附件 `ultimate_cooldowns`，存档、死亡不清），收回再叫不会刷掉。下令那一刻开始算。
 - **耗魔**：花的是主人的 Logos 魔力。实际花多少 = 基准 × 第几段的折扣 × 前面交过来的馈赠的折扣。创造模式不花。

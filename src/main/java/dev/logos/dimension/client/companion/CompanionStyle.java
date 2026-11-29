@@ -2,6 +2,7 @@ package dev.logos.dimension.client.companion;
 
 import dev.logos.dimension.client.cutin.CutinMotes;
 import dev.logos.dimension.client.cutin.CutinShot;
+import dev.logos.dimension.client.ultimate.PosedShow;
 import dev.logos.dimension.client.ultimate.UltimateFilm;
 import dev.logos.dimension.client.ultimate.UltimateShow;
 import dev.logos.dimension.companion.CompanionOutfit;
@@ -173,8 +174,9 @@ public record CompanionStyle(int accent, int accentDeep, int gold, int cool, int
                 }
                 return c;
             }, 0, new CutinShot(50, .08f, 8, 4, -.08f), new CutinMotes(CutinMotes.Kind.EMBER, 0xF6A04D)),
-            // 奥义「绯穹裁决 · 炽龙裂地破」的画面：八镜过场和世界里的碎岩、光柱、地裂（docs/LACERTA_COMPANION.md 第 22 节）
-            LacertaUltimateShow::begin);
+            // 奥义「绯穹裁决 · 炽龙裂地破」的画面（docs/LACERTA_COMPANION.md 第 22 节）：先是一镜到底的亮相（举剑、龙炎顺着剑身燃起、
+            // 转身蓄势），镜头交还以后她原来那一段在玩家视角里演，世界里的碎岩、光柱、地裂照旧
+            PosedShow.of(LacertaUltimatePoseShow::begin, LacertaUltimateShow::begin));
 
     /** 盾形的龙鳞，正中一簇龙炎：一圈细环，环里一枚大菱形（鳞），鳞的上半一枚小菱形、下面一点（火苗）。 */
     static void dragonScale(GuiGraphicsExtractor g, float cx, float cy, float r, int color) {
