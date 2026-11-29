@@ -66,10 +66,17 @@ public final class KohakuUltimate implements UltimateScript {
         }
     }
 
-    /** 完整版（分镜稿的八镜）。 */
+    /** 完整版（分镜稿的八镜；旧的整段过场用，现在不放，留着）。 */
     public static final Beats FULL = new Beats(106, 75, 14, 27, 43, 55, 58, 65, 91, true);
-    /** 缩短版（连携里第二位起）：留凝时、掌中琥珀、轻弹碎镜和爆破，再擦镜。 */
+    /** 缩短版（旧写法连携里第二位起；现在不放，留着）：留凝时、掌中琥珀、轻弹碎镜和爆破，再擦镜。 */
     public static final Beats CONDENSED = new Beats(42, 26, 0, 6, 10, 16, 17, 22, 32, false);
+    /**
+     * 亮相以后在玩家视角里演的那一段（{@link KohakuUltimatePose} 接在它前面）：亮相停在她左手指尖托着琥珀、要弹出去的那一下，
+     * 所以一开始就是那个样子（{@code cutin}）。交还的那一刻敌群脚下转开凝时的大阵，第 6 刻指尖一弹，第 9 刻琥珀碎开、
+     * 一道琥珀色的光飞向阵心，第 12 刻星辰花炸开（伤害、凝时、交出馈赠），第 22 刻她得意地收手。
+     * 旧的两版是给整段过场排的拍子（坍缩、碎镜都是全屏后期），在玩家视角里会空等三秒多，所以另排了这一版。
+     */
+    public static final Beats AFTER_POSE = new Beats(34, 12, 0, 0, 0, 0, 6, 9, 22, false);
     /** 炼成阵的半径（格）：阵里的都挨打。 */
     public static final double RADIUS = 7.5;
     /** 普通敌怪凝时多久（3.5 秒）；Boss 改成同样久的缓慢 IV。 */
@@ -96,6 +103,17 @@ public final class KohakuUltimate implements UltimateScript {
     /** 缩短版。 */
     public static KohakuUltimate condensed() {
         return new KohakuUltimate(CONDENSED);
+    }
+
+    /** 亮相以后的那一段（她档案里用的）。 */
+    public static KohakuUltimate afterPose() {
+        return new KohakuUltimate(AFTER_POSE);
+    }
+
+    /** 客户端按 {@code Cast} 里的长度认出是哪一版（三版长度不同）。 */
+    public static Beats beats(int length) {
+        for (Beats b : new Beats[]{AFTER_POSE, CONDENSED, FULL}) if (b.length == length) return b;
+        return length <= AFTER_POSE.length ? AFTER_POSE : length <= CONDENSED.length ? CONDENSED : FULL;
     }
 
     public Beats beats() {
@@ -127,11 +145,13 @@ public final class KohakuUltimate implements UltimateScript {
     @Override
     public void start(UltimateCast cast) {
         if (!(cast.companion() instanceof KohakuCompanion k)) return;
+        // 坐着、趴着打盹的时候被叫起来：直接站起来（同来了敌人）
+        k.life.rise(cast.level(), cast.level().getGameTime(), true);
         k.magic.cancel();
         k.moves.cancel();
         k.mood.cut();
-        // 竖瞳一直亮到擦镜
-        k.mood.play("face_focus", beats.wipe);
+        // 竖瞳一直亮到收手。表情用整身姿势那一层摆着：当成小动作播的话长杖会收起来
+        k.mood.pose("face_focus");
         long now = cast.level().getGameTime();
         face(k, cast.aim());
         // 完整版：长杖举到胸前往地上一拄；缩短版直接是抬手托着琥珀的那个样子
@@ -147,13 +167,16 @@ public final class KohakuUltimate implements UltimateScript {
         Vec3 aim = cast.aim();
         k.getNavigation().stop();
         k.getLookControl().setLookAt(aim.x, aim.y + 1, aim.z, 30, 30);
+        // 每刻按住朝向：看向控制会把她慢慢拧回主人那边
+        face(k, aim);
         if (beats.chant && t < beats.stop) chant(level, k, t);
         if (t == beats.stop) {
             // 「嗡——咔」：真空一样的凝结声
             sound(level, aim, SoundEvents.BEACON_DEACTIVATE, 1.2f, .6f);
             sound(level, aim, SoundEvents.AMETHYST_BLOCK_RESONATE, 1, .7f);
         }
-        if (t == beats.collapse) sound(level, cast.owner().position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, .8f, 1.5f);
+        // 往里吸的声音配全屏的坍缩；亮相以后那一版没有坍缩
+        if (t == beats.collapse && beats.collapse > beats.stop) sound(level, cast.owner().position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, .8f, 1.5f);
         if (t == beats.palm) {
             k.setMove("cutin|" + now + "|1|true");
             sound(level, k.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .7f, 1.4f);
@@ -169,7 +192,7 @@ public final class KohakuUltimate implements UltimateScript {
         if (t > beats.impact && t < beats.impact + 12 && (t - beats.impact) % 2 == 0) bloom(level, aim, t - beats.impact);
         if (t == beats.wipe) {
             k.setMove("");
-            k.mood.play("face_smug", beats.length - beats.wipe + 30);
+            k.mood.pose("face_smug");
             sound(level, k.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.2f);
             sound(level, k.position(), SoundEvents.AMETHYST_BLOCK_CHIME, .8f, 1.7f);
         }
@@ -179,7 +202,8 @@ public final class KohakuUltimate implements UltimateScript {
     public void end(UltimateCast cast, boolean interrupted) {
         if (!(cast.companion() instanceof KohakuCompanion k)) return;
         String move = k.move();
-        if (move.startsWith("cutin") || move.startsWith("cast_ward")) k.setMove("");
+        if (move.startsWith("cutin") || move.startsWith("cast_ward") || move.startsWith("ult_pose")) k.setMove("");
+        k.mood.pose(null);
         if (interrupted) k.mood.cut();
     }
 
@@ -282,13 +306,28 @@ public final class KohakuUltimate implements UltimateScript {
         }
     }
 
-    private static void face(KohakuCompanion k, Vec3 at) {
+    /**
+     * 奥义演完、被打断以后把她摆回去（{@link KohakuCompanion} 每刻调）：奥义里的表情摆在整身姿势那一层、动作是 {@code ult_pose} / {@code cutin}，
+     * 亮相里被打断时没有收尾的回调（{@code PosedUltimate} 只收后面那一段），所以不在演的时候看到它们就收起来。
+     */
+    static void settle(KohakuCompanion k) {
+        String face = k.mood.pose();
+        if (!"face_focus".equals(face) && !"face_smug".equals(face) || dev.logos.dimension.ultimate.Ultimates.performing(k)) return;
+        k.mood.pose(null);
+        String move = k.move();
+        if (move.startsWith("ult_pose") || move.startsWith("cutin")) k.setMove("");
+    }
+
+    /** 一下子转向 {@code at}（身子、头一起）。 */
+    static void face(KohakuCompanion k, Vec3 at) {
         double dx = at.x - k.getX(), dz = at.z - k.getZ();
         if (dx * dx + dz * dz < 1e-4) return;
         float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90;
         k.setYRot(yaw);
         k.setYBodyRot(yaw);
+        k.yBodyRotO = yaw;
         k.setYHeadRot(yaw);
+        k.yHeadRotO = yaw;
     }
 
     private static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {

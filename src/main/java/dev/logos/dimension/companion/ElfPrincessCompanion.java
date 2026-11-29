@@ -52,9 +52,10 @@ public class ElfPrincessCompanion extends CompanionEntity {
     public static final int REST_TICKS = 6000, MAX_SEALS = 9;
     /**
      * 奥义「万分之一 · 世界树祈愿矢」（docs/ELF_PRINCESS_COMPANION.md 第 11 节）：冷却 40 秒、基准耗魔 300。
-     * 单人和连携第一位演完整版（104 刻），连携里第二位起演缩短版（44 刻）；馈赠是森之加护。
+     * 先是 60 刻的亮相（新苗抽枝化箭，她拉满弓），镜头交还以后在玩家视角里放箭、莲华化雨、圣箭贯地；单人和连携里的每一位都一样。
+     * 馈赠是森之加护。旧的整段过场（{@link PrincessUltimate#full}、{@link PrincessUltimate#condensed}）留着没删，这里不再放。
      */
-    public static final UltimateDef ULTIMATE = new UltimateDef(800, 300, PrincessUltimate::full, PrincessUltimate::condensed);
+    public static final UltimateDef ULTIMATE = new UltimateDef(800, 300, PrincessUltimate::posed);
     /** 入场动画多长、撤退动画多长（刻），与模型一致。 */
     static final int SUMMON_TICKS = 84, WITHDRAW_TICKS = 72;
     /** 入场动画的时间标记（刻）：开花、花瓣飞散。 */

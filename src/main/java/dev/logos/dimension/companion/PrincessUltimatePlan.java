@@ -91,10 +91,38 @@ public final class PrincessUltimatePlan {
         return condensed ? CONDENSED : FULL;
     }
 
+    // ---------------------------------------------------------------- 亮相（现在用的写法）
+
+    /**
+     * 亮相（docs/ULTIMATES.md 第三节「亮相」）一共几刻，和亮相里的拍子：新苗破土、抽枝（她合手祈愿，藤蔓螺旋着长到她手里）、
+     * 化成一支箭（她接过来，转成拉弓的架势 {@code ult_pose}）、脚下莲华绽开（回血、清负面、护盾）、搭箭开拉、拉满；之后停在满弓，
+     * 最后 {@code UltimateDef.HANDOFF} 刻镜头交还给玩家。
+     */
+    public static final int POSE = 60, POSE_SEED = 2, POSE_GROW = 4, POSE_NOCK = 18, POSE_RING = 22, POSE_DRAW = 28, POSE_FULL = 31;
+
+    /** 亮相的时间表（画面用：新苗、藤蔓、搭在弓上的箭、脚下的莲华；亮相里不放箭，没有的拍子是 -1）。 */
+    public static final Timeline POSING = new Timeline(POSE, -1, POSE_SEED, POSE_GROW, POSE_NOCK, POSE_RING, POSE_FULL, -1, -1, -1, 0, -1, 0, 3, -1, -1);
+
+    /**
+     * 亮相以后在玩家视角里演的那一段（52 刻）：她已经拉满，镜头一交还就放箭（第 2 刻）；主箭飞上敌群正上方、莲华绽开，
+     * 光矢一支支凝出来、落下，主箭垂直贯下，第 29 刻贯地（出手的一拍）；之后花海余韵。没有擦镜（{@code wipe} 只是余韵收尾的那一刻）。
+     */
+    public static final Timeline POSED = new Timeline(52, 29, -1, -1, 0, -1, 0, 2, 10, 11, 4, 18, 6, 3, 26, 40);
+
+    /**
+     * 亮相以后第几刻给大家上护盾：莲华绽开时（亮相里）只回血、清负面，护盾等镜头交还了再上——Logos 的护盾会在身上画一个球，
+     * 亮相后半段她一直罩在球里不好看。
+     */
+    public static final int POSED_SHIELD = 1;
+
     // ---------------------------------------------------------------- 几何
 
     /** 莲华法阵离地多高：头顶空着时 {@link #MAX_HEIGHT}，有顶（室内、山洞）时压到顶下面，最低 {@link #MIN_HEIGHT}。 */
     public static final double MAX_HEIGHT = 14, MIN_HEIGHT = 5;
+    /**
+     * 亮相以后在玩家视角里，法阵最高离地多高：玩家平视着十来格外的目标，14 格高的法阵在画面上沿外面看不见，8 格也只露出下沿（试过），压到 7 格。
+     */
+    public static final double POSED_HEIGHT = 7;
     /** 法阵多大；光矢挂在法阵下面的两圈（半径、往下多少）。 */
     public static final float LOTUS_RADIUS = 7.5f, SLOT_INNER = 3.6f, SLOT_OUTER = 5.4f, DROP_INNER = 1.7f, DROP_OUTER = 2.6f;
     /** 主箭：刚搭上弓时多长，飞到天上变成多长。 */
@@ -124,10 +152,20 @@ public final class PrincessUltimatePlan {
 
     /** 法阵离地多高（见 {@link #MAX_HEIGHT}）。两端各算一次：方块一样，结果一样。 */
     public static double height(BlockGetter level, Vec3 center) {
-        Vec3 from = center.add(0, 1, 0), to = center.add(0, MAX_HEIGHT + 3, 0);
+        return height(level, center, MAX_HEIGHT);
+    }
+
+    /** 这一版的法阵最高离地多高：亮相以后在玩家视角里看，压到 {@link #POSED_HEIGHT}，不然出了画面。 */
+    public static double maxHeight(Timeline plan) {
+        return plan == POSED || plan == POSING ? POSED_HEIGHT : MAX_HEIGHT;
+    }
+
+    /** 同上，最高 {@code max} 格。 */
+    public static double height(BlockGetter level, Vec3 center, double max) {
+        Vec3 from = center.add(0, 1, 0), to = center.add(0, max + 3, 0);
         var hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
-        double room = hit.getType() == HitResult.Type.MISS ? MAX_HEIGHT + 3 : hit.getLocation().y - center.y;
-        return Mth.clamp(room - 2.5, MIN_HEIGHT, MAX_HEIGHT);
+        double room = hit.getType() == HitResult.Type.MISS ? max + 3 : hit.getLocation().y - center.y;
+        return Mth.clamp(room - 2.5, MIN_HEIGHT, max);
     }
 
     /** 法阵中心。 */

@@ -52,6 +52,7 @@ import org.jspecify.annotations.Nullable;
 public final class ShiraumeUltimate implements UltimateScript {
     /**
      * 一段奥义的节拍（刻，开演以后）。完整版照分镜稿，缩短版只留水镜翻入、斩纸、破镜、因果斩和擦镜（维护者 2026-11-28 定）。
+     * 现在用的是 {@link #POSED}：接在亮相（{@link ShiraumeUltimatePose}）后面、在玩家视角里演的那一版；完整版、缩短版是旧过场的，留着。
      *
      * @param length  一共几刻
      * @param impact  因果斩落下：结算伤害、接力窗口起算（分镜 Cut 7）
@@ -63,9 +64,11 @@ public final class ShiraumeUltimate implements UltimateScript {
      * @param draw    斩纸那一镜开始（Cut 5）
      * @param slash   居合斩断形代的那一下
      * @param sheathe 收刀「咔哒」、水镜碎开、镜头反向翻正（Cut 6）
-     * @param wipe    梅瓣擦镜那一镜开始（Cut 8）
+     * @param wipe    梅瓣擦镜那一镜开始（Cut 8）；接在亮相后面时是她得意地站起来的那一刻往后 4 刻
+     * @param posed   接在亮相后面：架势、朝向、刀都由亮相摆好了，开演不重摆；没有雨和水镜，拔刀是从腰间直接上撩的逆袈裟
      */
-    public record Beats(int length, int impact, int drop, int dive, int rolled, int blow, int bind, int draw, int slash, int sheathe, int wipe) {
+    public record Beats(int length, int impact, int drop, int dive, int rolled, int blow, int bind, int draw, int slash, int sheathe, int wipe,
+                        boolean posed) {
         /** 缩短版：没有吹纸、封影两镜，形代一开始就贴在敌人身上。 */
         public boolean condensed() {
             return blow < 0;
@@ -95,12 +98,24 @@ public final class ShiraumeUltimate implements UltimateScript {
         public int swing() {
             return slash - 7;
         }
+
+        /** 接在亮相后面时，从腰间拔刀上撩的那一刻：逆袈裟从起手压到左下身后的那一帧（{@link #GYAKU_FROM} 秒）接着播，两刻后砍到。 */
+        public int release() {
+            return slash - 2;
+        }
     }
 
     /** 完整版：107 刻（5.35 秒），第 78 刻出手。 */
-    public static final Beats FULL = new Beats(107, 78, 6, 13, 21, 28, 41, 55, 61, 70, 93);
+    public static final Beats FULL = new Beats(107, 78, 6, 13, 21, 28, 41, 55, 61, 70, 93, false);
     /** 缩短版：44 刻（2.2 秒），第 24 刻出手。 */
-    public static final Beats CONDENSED = new Beats(44, 24, 1, 3, 8, -1, -1, 8, 14, 18, 34);
+    public static final Beats CONDENSED = new Beats(44, 24, 1, 3, 8, -1, -1, 8, 14, 18, 34, false);
+    /**
+     * 接在亮相后面（现在用的）：32 刻，镜头交还以后第 16 刻出手。一交还就贴纸牵丝，第 4 刻从腰间拔刀上撩、第 6 刻斩下，
+     * 第 14 刻收刀「咔哒」，两刻后因果才落下。
+     */
+    public static final Beats POSED = new Beats(32, 16, -1, -1, -1, -1, -1, 0, 6, 14, 26, true);
+    /** 拔刀上撩接逆袈裟（ryuka_gyaku）的哪一刻（秒）、按几倍播：0.4 秒刀压在左下身后，0.58 秒砍到。 */
+    static final double GYAKU_FROM = .4, GYAKU_RATE = 1.6;
 
     /** 五段居合：每段是她一刀（{@link ShiraumeCompanion#bladeDamage}）的几倍，五段合成一下打出去（刀伤，吃护甲）。 */
     public static final int SLASHES = 5;
@@ -130,6 +145,11 @@ public final class ShiraumeUltimate implements UltimateScript {
 
     public static ShiraumeUltimate condensed() {
         return new ShiraumeUltimate(CONDENSED);
+    }
+
+    /** 接在亮相后面的那一段（{@code new PosedUltimate(POSE, new ShiraumeUltimatePose(), ShiraumeUltimate.posed())}）。 */
+    public static ShiraumeUltimate posed() {
+        return new ShiraumeUltimate(POSED);
     }
 
     /** 这一段演哪一版的节拍（客户端按 {@code Cast#condensed} 取同一张）。 */
@@ -177,7 +197,13 @@ public final class ShiraumeUltimate implements UltimateScript {
 
     @Override
     public void start(UltimateCast cast) {
-        if (!(cast.companion() instanceof ShiraumeCompanion c)) return;
+        // 接在亮相后面：亮相已经转好向、凝好刀、摆好架势，这里不重摆
+        if (beats.posed || !(cast.companion() instanceof ShiraumeCompanion c)) return;
+        prepare(cast, c);
+    }
+
+    /** 开演：收掉手上那一招、眯起眼，目标太远就先闪过去，一下子转向它。 */
+    static void prepare(UltimateCast cast, ShiraumeCompanion c) {
         ServerLevel level = cast.level();
         c.blade.drop();
         c.setMove("");
@@ -185,7 +211,7 @@ public final class ShiraumeUltimate implements UltimateScript {
         c.getNavigation().stop();
         LivingEntity target = cast.target();
         if (target != null && horizontal(c.position(), target.position()) > BLINK_FROM) blink(level, c, target);
-        face(c, target != null ? target.position() : cast.aim(), 180);
+        snap(c, target != null ? target.position() : cast.aim());
     }
 
     @Override
@@ -196,12 +222,12 @@ public final class ShiraumeUltimate implements UltimateScript {
         Beats b = beats;
         c.getNavigation().stop();
         c.setDeltaMovement(0, c.getDeltaMovement().y, 0);
-        if (t < b.impact) face(c, target != null ? target.position() : cast.aim(), 20);
+        if (t < b.impact) hold(c, target != null ? target.position() : cast.aim());
         Vec3 feet = c.position(), forward = forward(c);
         Vec3 hand = hand(c);
 
-        // Cut 1：夜雨微落，一滴雨砸进脚前的水镜
-        if (t < b.dive + 2) rain(level, feet, c);
+        // Cut 1：夜雨微落，一滴雨砸进脚前的水镜（接在亮相后面时没有）
+        if (b.dive >= 0 && t < b.dive + 2) rain(level, feet, c);
         if (t == b.drop) {
             Vec3 drop = puddle(c);
             level.sendParticles(ParticleTypes.SPLASH, drop.x, drop.y + .05, drop.z, 10, .12, 0, .12, .05);
@@ -210,11 +236,11 @@ public final class ShiraumeUltimate implements UltimateScript {
             sound(level, drop, SoundEvents.AMETHYST_BLOCK_CHIME, .7f, 1.7f);
         }
         // Cut 2：潜进水镜翻进浮世绘，能剧小鼓一声；她捻起一张形代
-        if (t == b.dive) {
+        if (b.dive >= 0 && t == b.dive) {
             sound(level, feet, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1.4f, .5f);
             sound(level, feet, SoundEvents.PLAYER_SPLASH, .6f, 1.3f);
         }
-        if (t == b.dive + 3) sound(level, feet, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), .9f, .62f);
+        if (b.dive >= 0 && t == b.dive + 3) sound(level, feet, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), .9f, .62f);
         if (!b.condensed() && t == b.dive + 3) play(c, level, "cast_foxfire_r", .45f, false);
 
         // Cut 3：吹一口，形代化作千纸和梅瓣朝敌群扑过去
@@ -248,8 +274,17 @@ public final class ShiraumeUltimate implements UltimateScript {
             c.setBladeShown(true);
             sound(level, hand, SoundEvents.AMETHYST_BLOCK_RESONATE, .5f, 1.7f);
         }
-        if (t == b.swing() - 3) play(c, level, "ryuka_idle", 1, true);
-        if (t == b.swing()) play(c, level, "ryuka_yoko", (float) CompanionBlade.ATTACK_SPEED, false);
+        if (b.posed) {
+            // 从腰间拔刀上撩：逆袈裟从刀压在左下身后的那一帧接着播
+            if (t == b.release()) {
+                long back = Math.round(GYAKU_FROM / GYAKU_RATE * 20);
+                c.setMove("ryuka_gyaku|" + (level.getGameTime() - back) + "|" + (float) GYAKU_RATE + "|false");
+                sound(level, hand, SoundEvents.PLAYER_ATTACK_SWEEP, .5f, 1.9f);
+            }
+        } else {
+            if (t == b.swing() - 3) play(c, level, "ryuka_idle", 1, true);
+            if (t == b.swing()) play(c, level, "ryuka_yoko", (float) CompanionBlade.ATTACK_SPEED, false);
+        }
         if (t == b.slash) {
             Vec3 cut = hand.add(forward.scale(.3));
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, cut.x, cut.y, cut.z, 1, 0, 0, 0, 0);
@@ -272,7 +307,7 @@ public final class ShiraumeUltimate implements UltimateScript {
             sound(level, hand, SoundEvents.ARMOR_EQUIP_IRON.value(), .6f, 1.6f);
             level.sendParticles(ParticleTypes.CHERRY_LEAVES, hand.x, hand.y, hand.z, 4, .3, .3, .3, .02);
         }
-        if (t == b.sheathe + 1) {
+        if (t == b.sheathe + 1 && !b.posed) {
             sound(level, feet, SoundEvents.GLASS_BREAK, 1.1f, .75f);
             sound(level, feet, SoundEvents.GENERIC_SPLASH, .7f, 1.4f);
             level.sendParticles(ParticleTypes.SPLASH, feet.x, feet.y + .1, feet.z, 30, 1.2, 0, 1.2, .2);
@@ -426,6 +461,25 @@ public final class ShiraumeUltimate implements UltimateScript {
     /** 身体播一段动作（{@code name} 在她的动画文件里），{@code rate} 倍速。 */
     private static void play(ShiraumeCompanion c, ServerLevel level, String name, float rate, boolean loop) {
         c.setMove(name + "|" + level.getGameTime() + "|" + rate + "|" + loop);
+    }
+
+    /** 一下子转向 {@code at}（身子、头一起，连上一刻的也改掉，客户端不插值）：亮相的镜头按开演时的朝向摆。 */
+    static void snap(LivingEntity c, Vec3 at) {
+        Vec3 d = at.subtract(c.position());
+        if (d.x * d.x + d.z * d.z < 1e-4) return;
+        float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90;
+        c.setYRot(yaw);
+        c.yRotO = yaw;
+        c.yBodyRot = yaw;
+        c.yBodyRotO = yaw;
+        c.setYHeadRot(yaw);
+        c.yHeadRotO = yaw;
+    }
+
+    /** 每刻按住朝向：她的看向控制会把头、身子慢慢拧回主人那边。 */
+    static void hold(ShiraumeCompanion c, Vec3 at) {
+        c.getLookControl().setLookAt(at.x, at.y + 1.2, at.z, 360, 360);
+        face(c, at, 30);
     }
 
     /** 转过去对着 {@code at}，每刻最多 {@code turn} 度（身子、头一起）。 */

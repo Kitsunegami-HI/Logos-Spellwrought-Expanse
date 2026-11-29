@@ -1,7 +1,9 @@
 package dev.logos.dimension.companion;
 
+import dev.logos.dimension.ultimate.PosedUltimate;
 import dev.logos.dimension.ultimate.UltimateChain.Stage;
 import dev.logos.dimension.ultimate.UltimateDef;
+import dev.logos.dimension.ultimate.UltimateScript;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -10,12 +12,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 精灵公主的奥义「万分之一 · 世界树祈愿矢」的纯逻辑（docs/ELF_PRINCESS_COMPANION.md 第 11 节）：两版的时间表对得上分镜稿和长度上限，
+ * 精灵公主的奥义「万分之一 · 世界树祈愿矢」的纯逻辑（docs/ELF_PRINCESS_COMPANION.md 第 11 节）：她的档案照亮相的规矩（
+ * {@link UltimateDef#problems} 是空的，单人和连携里每一位都演同一段亮相）；亮相的拍子都在镜头交还以前；亮相以后那一段和旧的两版时间表，
  * 光矢都在贯地之前落地；两端按同一个种子算出同样的落点；主箭的路线；森之加护只管紧接着的下一段、一直留到最后一击。
  */
 class PrincessUltimateTest {
     private static void ordered(PrincessUltimatePlan.Timeline p) {
-        assertTrue(p.nock() <= p.ring() && p.ring() < p.full() && p.full() < p.release(), "搭箭 → 光环 → 拉满 → 放箭");
+        // 亮相以后那一段没有光环（亮相里开过了），是 -1
+        assertTrue(p.ring() < 0 || p.nock() <= p.ring() && p.ring() < p.full(), "搭箭 → 光环 → 拉满");
+        assertTrue(p.nock() <= p.full() && p.full() < p.release(), "拉满 → 放箭");
         assertTrue(p.release() < p.apex() && p.apex() <= p.appear() && p.appear(PrincessUltimatePlan.RAIN - 1) < p.rain(), "光矢都凝出来以后才落下");
         for (int k = 0; k < PrincessUltimatePlan.RAIN; k++) {
             assertTrue(p.appear(k) < p.launch(k), "第 " + k + " 支先凝出来再落下");
@@ -47,17 +52,42 @@ class PrincessUltimateTest {
         ordered(p);
     }
 
-    @Test void herUltimatePlaysTheFullCutAloneAndTheShortOneInAChain() {
+    @Test void herUltimateIsAPoseThenTheShotInThePlayersView() {
         var def = ElfPrincessCompanion.ULTIMATE;
         assertEquals(800, def.cooldown());
         assertEquals(300, def.mana());
-        var alone = def.script(new Stage(0, false, 1));
-        var second = def.script(new Stage(1, false, 3));
-        assertInstanceOf(PrincessUltimate.class, alone);
-        assertSame(PrincessUltimatePlan.FULL, ((PrincessUltimate) alone).plan());
-        assertSame(PrincessUltimatePlan.CONDENSED, ((PrincessUltimate) second).plan());
-        assertEquals(PrincessUltimatePlan.FULL.impact(), alone.impact());
-        assertEquals(PrincessUltimatePlan.CONDENSED.length(), second.length());
+        for (Stage stage : new Stage[] {new Stage(0, false, 1), new Stage(0, false, 3), new Stage(1, false, 3), new Stage(2, false, 3)}) {
+            UltimateScript s = def.script(stage);
+            assertEquals(java.util.List.of(), UltimateDef.problems(s), "亮相的规矩（第 " + stage.index() + " 段）");
+            assertInstanceOf(PosedUltimate.class, s, "单人和连携里每一位都演同一段亮相");
+            var posed = (PosedUltimate) s;
+            assertEquals(PrincessUltimatePlan.POSE, posed.pose());
+            assertSame(PrincessUltimatePlan.POSED, ((PrincessUltimate) posed.action()).plan());
+            assertEquals(PrincessUltimatePlan.POSE + PrincessUltimatePlan.POSED.impact(), s.impact(), "贯地在交还以后");
+        }
+    }
+
+    @Test void thePoseHoldsAFullDrawBeforeTheCameraReturns() {
+        int handoff = PrincessUltimatePlan.POSE - UltimateDef.HANDOFF;
+        assertTrue(PrincessUltimatePlan.POSE >= 40 && PrincessUltimatePlan.POSE <= 70, "亮相一般 40–70 刻");
+        assertTrue(PrincessUltimatePlan.POSE_SEED < PrincessUltimatePlan.POSE_GROW && PrincessUltimatePlan.POSE_GROW < PrincessUltimatePlan.POSE_NOCK
+                && PrincessUltimatePlan.POSE_NOCK < PrincessUltimatePlan.POSE_RING && PrincessUltimatePlan.POSE_RING < PrincessUltimatePlan.POSE_DRAW
+                && PrincessUltimatePlan.POSE_DRAW < PrincessUltimatePlan.POSE_FULL, "破土 → 抽枝 → 化箭 → 莲华 → 搭箭 → 拉满");
+        assertTrue(PrincessUltimatePlan.POSE_FULL + 10 <= handoff, "拉满以后停一会儿（如箭在弦），镜头才开始交还");
+        var p = PrincessUltimatePlan.POSING;
+        assertEquals(PrincessUltimatePlan.POSE, p.length());
+        assertTrue(p.sprouts() && p.release() < 0 && p.impact() < 0, "亮相里不放箭、不打人");
+        var after = PrincessUltimatePlan.POSED;
+        assertFalse(after.sprouts(), "新苗、藤蔓在亮相里演过了");
+        assertTrue(after.release() <= 4, "镜头一交还就放箭");
+        assertTrue(after.length() <= UltimateDef.MAX_AFTER);
+        ordered(after);
+    }
+
+    @Test void theOldCutscenesStayAsTheyWere() {
+        // 旧的整段过场留着没删：照旧能建出来
+        assertSame(PrincessUltimatePlan.FULL, PrincessUltimate.full().plan());
+        assertSame(PrincessUltimatePlan.CONDENSED, PrincessUltimate.condensed().plan());
     }
 
     @Test void bothSidesPlaceTheArrowsTheSame() {

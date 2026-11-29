@@ -101,8 +101,8 @@ public record CompanionStyle(int accent, int accentDeep, int gold, int cool, int
                 if (c != null) c.showcase(CompanionOutfit.byId(sheet.outfit()), "face_kitsune", "cutin", true);
                 return c;
             }, 0, new CutinShot(46, .14f, 14, 9, -.05f), new CutinMotes(CutinMotes.Kind.FOXFIRE, 0xFFC2E0)),
-            // 奥义「狐嫁入 · 水镜形代断」的画面：水镜、浮世绘、斩纸、破镜、因果斩，梅瓣擦镜
-            ShiraumeUltimateShow.FACTORY);
+            // 奥义「狐嫁入 · 水镜形代断」的画面：一镜到底的居合亮相，之后接她原来的画面（旧过场留着，亮相以后不再放）
+            PosedShow.of(ShiraumeUltimatePoseShow::begin, ShiraumeUltimateShow.FACTORY));
 
     /**
      * 精灵公主：夜里的林子（深绿到墨绿），薄荷绿当主色，金线，被动能力用荷花粉；纹是世界树的叶（一圈细环、四片菱形的叶、正中一颗生命晶）。
@@ -125,8 +125,9 @@ public record CompanionStyle(int accent, int accentDeep, int gold, int cool, int
                 }
                 return c;
             }, 28, new CutinShot(38, .2f, 4, 5, 0), new CutinMotes(CutinMotes.Kind.LEAF, 0xA8F0C6)),
-            // 奥义「万分之一 · 世界树祈愿矢」的画面：种子破土、抽枝化箭、满弓、莲华化雨、圣箭贯地，叶片擦镜（docs/ELF_PRINCESS_COMPANION.md 第 11 节）
-            PrincessUltimateShow::begin);
+            // 奥义「万分之一 · 世界树祈愿矢」的画面（docs/ELF_PRINCESS_COMPANION.md 第 11 节）：一镜到底的亮相——镜头从脚下的新苗
+            // 沿着弓身慢慢升到她脸上，停在满弓——交还以后在玩家视角里放箭、莲华化雨、圣箭贯地
+            PosedShow.of(PrincessUltimateShow::pose, PrincessUltimateShow::posed));
 
     /**
      * 琥珀：温室午后的咖啡色到深棕，琥珀色当主色，金线，奶油色正文，被动能力用淡紫（星辰花）；纹是一只琥珀色的猫爪按在圆形炼成阵上。
@@ -149,8 +150,9 @@ public record CompanionStyle(int accent, int accentDeep, int gold, int cool, int
                 }
                 return c;
             }, 0, new CutinShot(42, .1f, -10, 7, .05f), new CutinMotes(CutinMotes.Kind.TALISMAN, 0xF2D06E)),
-            // 奥义「星辰花炼成 · 凝时琥珀」的画面：敌群凝时、画面凝进琥珀、指尖轻弹碎镜、星辰花爆破、碎晶擦镜（docs/KOHAKU_COMPANION.md 第 20 节）
-            KohakuUltimateShow.FACTORY);
+            // 奥义「星辰花炼成 · 凝时琥珀」的画面（docs/KOHAKU_COMPANION.md 第 20 节）：先是一镜到底的亮相（抛起一小块琥珀接住，停在指尖要弹出去的那一下），
+            // 镜头交还以后接她原来的画面（世界里的凝时大阵、弹出的琥珀、星辰花、晶壳；旧的整段过场和全屏后期不再放）
+            PosedShow.of(KohakuUltimatePoseShow::begin, KohakuUltimateShow.FACTORY));
 
     /**
      * 拉塞塔：熔岩夜里的酒红到深绯，珊瑚红当主色（翼骨与龙鳞），金线（角尖鎏金），被动能力用骑士甲的冷银，奶油色正文；
