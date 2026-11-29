@@ -7,6 +7,7 @@ import dev.logos.client.VfxParts;
 import dev.logos.dimension.LogosDimension;
 import dev.logos.dimension.companion.KohakuSeal;
 import dev.logos.dimension.companion.KohakuUltimate;
+import dev.logos.dimension.companion.KohakuUltimatePose;
 import dev.logos.dimension.ultimate.UltimatePayloads;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,6 +49,8 @@ public final class KohakuUltimateFx {
     static final int AMBER = 0xE8A043, LIGHT = 0xFFD98A, WHITE = 0xFFF3D6, DEEP = 0x9A5418;
     /** 她脚下那一阵多大；掌中晶石在世界里多高（半高，格）。 */
     static final float OWN_CIRCLE = 2.2f, GEM = .4f;
+    /** 亮相里抛的那一小块琥珀、亮相以后托在指尖前的那一块（半高，格）：小小一块，像一颗糖。 */
+    static final float SMALL_GEM = .07f;
     private static final RenderType ROMB = VfxParts.add("charge/romb"), ROMB_UNDER = VfxParts.blend("charge/romb"), FLASH = VfxParts.add("arcane_impact/flash"),
             WAVE = VfxParts.add("charge/shockwave"), STAR = VfxParts.add("arcane_impact/star"), STARRY = VfxParts.add("arcane_charge/circle_04"),
             STREAK = VfxParts.add("force/streak"), GLOW = VfxParts.add("heal/glow"), VEIL = VfxParts.add("arcane_field/veil");
@@ -64,7 +67,11 @@ public final class KohakuUltimateFx {
         long start, until, broke = -1;
     }
 
+    /** 亮相（{@link KohakuUltimatePose}）：指尖凝出琥珀、抛起接住、托到下巴前。所有看得见她的客户端都画。 */
+    private record Pose(int performer, Vec3 aim, long start) {}
+
     private static final List<Live> LIVE = new ArrayList<>();
+    private static final List<Pose> POSES = new ArrayList<>();
     private static final Map<Integer, Shell> SHELLS = new HashMap<>();
     private static @Nullable Level shown;
 
@@ -83,9 +90,23 @@ public final class KohakuUltimateFx {
         LIVE.add(new Live(cast.performer(), cast.owner(), cast.aim(), beats, level.getGameTime(), cast.seed(), cast.members() >= 2));
     }
 
+    /** 亮相开始：记下这一段（指尖的琥珀按 {@link KohakuUltimatePose} 的时刻画）。 */
+    static void startPose(UltimatePayloads.Cast cast) {
+        Level level = level();
+        if (level == null) return;
+        POSES.removeIf(p -> p.performer == cast.performer());
+        POSES.add(new Pose(cast.performer(), cast.aim(), level.getGameTime()));
+    }
+
     /** 被打断：她的东西立刻收起来。 */
     static void stop(int performer) {
         LIVE.removeIf(l -> l.performer == performer);
+        POSES.removeIf(p -> p.performer == performer);
+    }
+
+    /** 正在画几段亮相（客户端场景检查）。 */
+    public static int posing() {
+        return POSES.size();
     }
 
     /** 正在画几段（客户端场景检查）。 */
@@ -119,6 +140,7 @@ public final class KohakuUltimateFx {
         Level level = Minecraft.getInstance().level;
         if (level != shown) {
             LIVE.clear();
+            POSES.clear();
             SHELLS.clear();
             shown = level;
         }
@@ -132,16 +154,43 @@ public final class KohakuUltimateFx {
         return feet.add(forward.scale(.5)).subtract(right.scale(.2)).add(0, height * .98, 0);
     }
 
-    /** {@code e} 的掌中晶石：她朝着 {@code aim}（客户端的身体朝向转得慢，不按它）。 */
-    static Vec3 gem(Entity e, Vec3 aim, float partial) {
-        Vec3 feet = e.getPosition(partial), f = aim.subtract(feet).multiply(1, 0, 1);
+    /** 亮相里左手掌心上方（掌心朝上托在胸前）：她左手边、胸口的高度（她 1.3 格高）。 */
+    static Vec3 palm(Vec3 feet, Vec3 forward, Vec3 right, float height) {
+        return feet.add(forward.scale(.32)).subtract(right.scale(.2)).add(0, height * .6, 0);
+    }
+
+    /** 亮相停住时、和后面那一段：左手抬到下巴前竖起一指，琥珀悬在指尖前面。 */
+    static Vec3 fingertip(Vec3 feet, Vec3 forward, Vec3 right, float height) {
+        return feet.add(forward.scale(.36)).subtract(right.scale(.12)).add(0, height * .74, 0);
+    }
+
+    /** 她朝着 {@code aim} 时的正前方（水平）；站在原地时按身体。 */
+    private static Vec3 front(Entity e, Vec3 aim, float partial) {
+        Vec3 f = aim.subtract(e.getPosition(partial)).multiply(1, 0, 1);
         if (f.lengthSqr() < 1e-4) {
             float yaw = e instanceof LivingEntity l ? Mth.rotLerp(partial, l.yBodyRotO, l.yBodyRot) : e.getViewYRot(partial);
             double r = Math.toRadians(yaw);
             f = new Vec3(-Math.sin(r), 0, Math.cos(r));
         }
-        f = f.normalize();
-        return gem(feet, f, new Vec3(-f.z, 0, f.x), e.getBbHeight());
+        return f.normalize();
+    }
+
+    /** {@code e} 的掌中晶石：她朝着 {@code aim}（客户端的身体朝向转得慢，不按它）。 */
+    static Vec3 gem(Entity e, Vec3 aim, float partial) {
+        Vec3 f = front(e, aim, partial);
+        return gem(e.getPosition(partial), f, new Vec3(-f.z, 0, f.x), e.getBbHeight());
+    }
+
+    /** {@code e} 亮相里托着琥珀的掌心。 */
+    static Vec3 palm(Entity e, Vec3 aim, float partial) {
+        Vec3 f = front(e, aim, partial);
+        return palm(e.getPosition(partial), f, new Vec3(-f.z, 0, f.x), e.getBbHeight());
+    }
+
+    /** {@code e} 竖起的那一指前面。 */
+    static Vec3 fingertip(Entity e, Vec3 aim, float partial) {
+        Vec3 f = front(e, aim, partial);
+        return fingertip(e.getPosition(partial), f, new Vec3(-f.z, 0, f.x), e.getBbHeight());
     }
 
     // ---------------------------------------------------------------- 画
@@ -150,16 +199,18 @@ public final class KohakuUltimateFx {
     static void submit(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
         Level level = level();
-        if (level == null || LIVE.isEmpty() && SHELLS.isEmpty()) return;
+        if (level == null || LIVE.isEmpty() && SHELLS.isEmpty() && POSES.isEmpty()) return;
         float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float now = level.getGameTime() + pt;
         LIVE.removeIf(l -> now - l.start > l.end());
+        POSES.removeIf(p -> now - p.start > KohakuUltimatePose.POSE + 1);
         CameraRenderState camera = event.getLevelRenderState().cameraRenderState;
         PoseStack pose = event.getPoseStack();
         SubmitNodeCollector out = ShaderPackOverlay.collector(event.getSubmitNodeCollector());
         VfxParts.View view = VfxParts.View.of(camera);
         pose.pushPose();
         pose.translate(-camera.pos.x, -camera.pos.y, -camera.pos.z);
+        for (Pose p : POSES) posing(pose, out, view, level, p, now - p.start, now, pt);
         for (Live l : LIVE) live(pose, out, camera, view, level, l, now - l.start, now, pt);
         shells(pose, out, view, level, now, pt);
         pose.popPose();
@@ -177,13 +228,73 @@ public final class KohakuUltimateFx {
             int big = b.impact() - b.stop() + KohakuUltimate.SEAL_TICKS + 10;
             KohakuCircle.submit(pose, out, camera, l.aim, (float) KohakuUltimate.RADIUS, t - b.stop(), big, false, clock);
         }
-        // 掌中晶石（下令的玩家看到的是全屏后期里那一颗，盖在上面）
-        if (performer != null && t >= b.palm() && t < b.shatter()) crystal(pose, out, view, gem(performer, l.aim, pt), GEM, t - b.palm(), clock, -1);
+        // 掌中晶石（旧过场里下令的玩家看到的是全屏后期里那一颗，盖在上面）。亮相以后那一版接着亮相里托着的那一小块：一开始就在，不再淡入
+        boolean afterPose = b == KohakuUltimate.AFTER_POSE;
+        float size = afterPose ? SMALL_GEM : GEM;
+        Vec3 held = performer == null ? null : afterPose ? fingertip(performer, l.aim, pt) : gem(performer, l.aim, pt);
+        if (held != null && t >= b.palm() && t < b.shatter()) crystal(pose, out, view, held, size, t - b.palm() + (afterPose ? 3 : 0), clock, -1);
+        if (afterPose && held != null) flick(pose, out, view, l, held, t);
         if (t >= b.impact() && t < b.impact() + 28) starflower(pose, out, view, l, t - b.impact());
         if (l.relay && t >= b.wipe() - 6) {
             Entity owner = level.getEntity(l.owner);
             if (owner instanceof Player p) ribbon(pose, out, view, l, p.getPosition(pt).add(0, p.getBbHeight() * .55, 0), t - (b.wipe() - 6));
         }
+    }
+
+    /**
+     * 亮相里的那一小块琥珀：光点往掌心聚、凝成一块；抛起（转着飞上去再落回来）、接住；托到下巴前停在指尖前面。
+     * 时刻同 {@link KohakuUltimatePose}，和 {@code ult_pose} 里左手的起落对齐。
+     */
+    private static void posing(PoseStack pose, SubmitNodeCollector out, VfxParts.View view, Level level, Pose p, float t, float clock, float pt) {
+        Entity e = level.getEntity(p.performer);
+        if (e == null) return;
+        Vec3 palm = palm(e, p.aim, pt).add(0, .06, 0), poised = fingertip(e, p.aim, pt);
+        float grow = VfxParts.smooth(KohakuUltimatePose.CONDENSE + 3, KohakuUltimatePose.FORMED + 2, t);
+        float toss = Mth.clamp((t - KohakuUltimatePose.TOSS) / (KohakuUltimatePose.CATCH - KohakuUltimatePose.TOSS), 0, 1);
+        double lift = toss > 0 && toss < 1 ? .6 * 4 * toss * (1 - toss) : .015 * Mth.sin(t * .3f);
+        Vec3 at = palm.add(0, lift, 0).lerp(poised, VfxParts.smooth(KohakuUltimatePose.POISED, KohakuUltimatePose.SETTLED, t));
+        // 凝出来之前：一圈光点往掌心聚
+        if (t < KohakuUltimatePose.FORMED + 2) {
+            float k = VfxParts.smooth(KohakuUltimatePose.CONDENSE - 2, KohakuUltimatePose.FORMED + 2, t);
+            out.submitCustomGeometry(pose, STAR, (q, buf) -> {
+                for (int i = 0; i < 8; i++) {
+                    double a = i * Math.PI / 4 + t * .25;
+                    double r = .3 * (1 - k) + .03;
+                    Vec3 m = palm.add(Math.cos(a) * r, (i % 2 == 0 ? .15 : -.05) * (1 - k), Math.sin(a) * r);
+                    VfxParts.sprite(q, buf, view, m, .05f + .03f * k, t * .2f + i, VfxParts.argb(.85f * Math.min(1, t / 3f) * (1 - .6f * k), LIGHT));
+                }
+            });
+        }
+        if (grow <= .01f) return;
+        // 抛起的那一下转得快
+        crystal(pose, out, view, at, SMALL_GEM * (.35f + .65f * grow), 3, clock + toss * 160, -1, grow);
+    }
+
+    /** 亮相以后：指尖一碰琥珀亮一下（第 {@code touch} 刻），碎开时崩出几片，一道琥珀色的光飞向阵心（{@code shatter} 到 {@code impact}）。 */
+    private static void flick(PoseStack pose, SubmitNodeCollector out, VfxParts.View view, Live l, Vec3 gem, float t) {
+        KohakuUltimate.Beats b = l.beats;
+        if (t >= b.touch() && t < b.touch() + 5) {
+            float k = 1 - (t - b.touch()) / 5;
+            out.submitCustomGeometry(pose, STAR, (p, buf) -> VfxParts.sprite(p, buf, view, gem, .3f * k + .08f, t * .3f, VfxParts.argb(.95f * k, WHITE)));
+        }
+        if (t < b.shatter() || t >= b.impact() + 2) return;
+        float e = t - b.shatter(), span = b.impact() - b.shatter();
+        Vec3 to = l.aim.add(0, 1, 0), mid = gem.lerp(to, .5).add(0, 1.2, 0);
+        float head = Math.min(1, VfxParts.smooth(0, span, e)), tail = Math.max(0, head - .45f) + VfxParts.smooth(span, span + 2, e) * .55f;
+        if (head > tail) {
+            out.submitCustomGeometry(pose, GLOW, (p, buf) -> segments(p, buf, view, gem, mid, to, 12, tail, head, .5f, .55f, AMBER));
+            out.submitCustomGeometry(pose, STREAK, (p, buf) -> segments(p, buf, view, gem, mid, to, 12, tail, head, .16f, .95f, WHITE));
+            out.submitCustomGeometry(pose, STAR, (p, buf) -> VfxParts.sprite(p, buf, view, bezier(gem, mid, to, head), .35f, t * .4f,
+                    VfxParts.argb(.95f, LIGHT)));
+        }
+        // 琥珀碎开：几片往四周崩
+        if (e < 6) out.submitCustomGeometry(pose, ROMB, (p, buf) -> {
+            for (int i = 0; i < 7; i++) {
+                double a = i * Math.PI * 2 / 7 + (l.seed & 7);
+                Vec3 at = gem.add(Math.cos(a) * .12 * e, .06 * e - .01 * e * e, Math.sin(a) * .12 * e);
+                VfxParts.sprite(p, buf, view, at, .07f, e * .5f + i, VfxParts.argb(.9f * (1 - e / 6), i % 2 == 0 ? AMBER : WHITE));
+            }
+        });
     }
 
     /** 立体星辰花：阵心冲起六片大花瓣、六片小花瓣，一团白光、一枚星芒，贴地一圈冲击环，琥珀碎晶往外飞。 */
@@ -201,8 +312,8 @@ public final class KohakuUltimateFx {
         // 花瓣先用半透明的深琥珀垫一遍（白天在浅色地面上，光靠加法只会冲成一片白），再叠发光的
         out.submitCustomGeometry(pose, ROMB_UNDER, (p, buf) -> petals(p, buf, c, up, R, open, e, fade, true));
         out.submitCustomGeometry(pose, ROMB, (p, buf) -> petals(p, buf, c, up, R, open, e, fade, false));
-        out.submitCustomGeometry(pose, FLASH, (p, buf) -> VfxParts.sprite(p, buf, view, c.add(0, 1.4, 0), 1.5f + 5 * (1 - VfxParts.smooth(0, 8, e)), 0,
-                VfxParts.argb(.9f * (1 - VfxParts.smooth(2, 12, e)), WHITE)));
+        out.submitCustomGeometry(pose, FLASH, (p, buf) -> VfxParts.sprite(p, buf, view, c.add(0, 1.4, 0), 1.2f + 3.2f * (1 - VfxParts.smooth(0, 8, e)), 0,
+                VfxParts.argb(.75f * (1 - VfxParts.smooth(2, 12, e)), WHITE)));
         out.submitCustomGeometry(pose, STAR, (p, buf) -> VfxParts.sprite(p, buf, view, c.add(0, 1.6, 0), 3.5f * open * fade, e * .05f,
                 VfxParts.argb(.9f * fade, LIGHT)));
         shards(pose, out, view, l, c, e);

@@ -3,6 +3,7 @@ package dev.logos.dimension.companion;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.logos.dimension.client.companion.KohakuUltimateLook;
+import dev.logos.dimension.ultimate.PosedUltimate;
 import dev.logos.dimension.ultimate.UltimateChain;
 import dev.logos.dimension.ultimate.UltimateDef;
 import io.netty.buffer.Unpooled;
@@ -12,7 +13,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** 琥珀奥义的纯逻辑（docs/KOHAKU_COMPANION.md 第 20 节）：节拍、两版的长度、耗魔和回流、全屏后期的时间表、光敏、凝时的包、用到的动画。 */
+/**
+ * 琥珀奥义的纯逻辑（docs/KOHAKU_COMPANION.md 第 20 节）：档案是亮相加出手（{@code problems} 为空）、亮相的时间表、亮相以后那一版的拍子；
+ * 旧过场的节拍和全屏后期的时间表（代码留着）、耗魔和回流、光敏、凝时的包、用到的动画。
+ */
 class KohakuUltimateTest {
     @Test void beatsFollowTheStoryboard() {
         KohakuUltimate.Beats f = KohakuUltimate.FULL;
@@ -31,18 +35,45 @@ class KohakuUltimateTest {
         assertFalse(c.chant());
     }
 
-    @Test void archiveUsesBothVersions() {
+    @Test void archiveIsThePoseThenTheAction() {
         UltimateDef d = KohakuCompanion.ULTIMATE;
         assertEquals(700, d.cooldown());
         assertEquals(280, d.mana());
-        var first = d.script(new UltimateChain.Stage(0, false, 2));
-        var second = d.script(new UltimateChain.Stage(1, false, 2));
-        assertInstanceOf(KohakuUltimate.class, first);
-        assertEquals(KohakuUltimate.FULL, ((KohakuUltimate) first).beats());
-        assertEquals(KohakuUltimate.CONDENSED, ((KohakuUltimate) second).beats());
-        assertEquals(106, first.length());
-        assertEquals(42, second.length());
-        assertEquals(26, second.impact());
+        for (int stage = 0; stage < 4; stage++) {
+            // 连携里每一位都演同一段：亮相 60 刻，交还以后第 12 刻出手
+            var s = d.script(new UltimateChain.Stage(stage, false, 4));
+            assertInstanceOf(PosedUltimate.class, s);
+            PosedUltimate posed = (PosedUltimate) s;
+            assertEquals(KohakuUltimatePose.POSE, s.pose());
+            assertInstanceOf(KohakuUltimatePose.class, posed.posing());
+            assertEquals(KohakuUltimate.AFTER_POSE, ((KohakuUltimate) posed.action()).beats());
+            assertEquals(List.of(), UltimateDef.problems(s), "第 " + stage + " 段");
+            assertEquals(60 + 12, s.impact());
+            assertEquals(60 + 34, s.length());
+        }
+    }
+
+    @Test void poseSettlesBeforeTheCameraLeaves() {
+        // 凝出 → 抛起 → 接住 → 抬到下巴前；摆好以后镜头才开始往主人那边绕（交还前 6 刻）
+        assertTrue(KohakuUltimatePose.CONDENSE < KohakuUltimatePose.FORMED && KohakuUltimatePose.FORMED < KohakuUltimatePose.TOSS
+                && KohakuUltimatePose.TOSS < KohakuUltimatePose.CATCH && KohakuUltimatePose.CATCH < KohakuUltimatePose.POISED
+                && KohakuUltimatePose.POISED < KohakuUltimatePose.SETTLED);
+        assertTrue(KohakuUltimatePose.SETTLED <= KohakuUltimatePose.POSE - UltimateDef.HANDOFF - 6);
+        assertTrue(KohakuUltimatePose.POSE >= 40 && KohakuUltimatePose.POSE <= 70, "一般 40–70 刻");
+    }
+
+    @Test void afterPoseBeatsReadInThePlayersView() {
+        KohakuUltimate.Beats a = KohakuUltimate.AFTER_POSE;
+        // 交还那一刻凝时（大阵转开），弹出、碎开、炸开、收手，比旧的两版都短
+        assertEquals(0, a.stop());
+        assertEquals(0, a.palm());
+        assertTrue(a.touch() < a.shatter() && a.shatter() < a.impact() && a.impact() < a.wipe() && a.wipe() < a.length());
+        assertTrue(a.length() <= UltimateDef.MAX_AFTER);
+        assertFalse(a.chant());
+        // 客户端按长度认出是哪一版
+        assertEquals(KohakuUltimate.AFTER_POSE, KohakuUltimate.beats(a.length()));
+        assertEquals(KohakuUltimate.CONDENSED, KohakuUltimate.beats(KohakuUltimate.CONDENSED.length()));
+        assertEquals(KohakuUltimate.FULL, KohakuUltimate.beats(KohakuUltimate.FULL.length()));
     }
 
     @Test void refluxReturnsFortyPercentOfWhatWasPaid() {
@@ -112,8 +143,36 @@ class KohakuUltimateTest {
         try (var in = KohakuUltimateTest.class.getResourceAsStream("/assets/logos_dimension/geckolib/animations/entity/kohaku_companion.animation.json")) {
             assertNotNull(in);
             JsonObject anims = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("animations");
-            for (String name : List.of("cast_ward", "cutin", "face_focus", "face_smug")) assertTrue(anims.has(name), name);
+            for (String name : List.of("cast_ward", "cutin", "face_focus", "face_smug", "ult_pose")) assertTrue(anims.has(name), name);
             assertTrue(anims.getAsJsonObject("cutin").get("loop").getAsBoolean(), "托着琥珀的姿势要一直摆着");
+            // 亮相：和亮相一样长，播完停住；左手在抛起、接住、摆好那几刻有关键帧；最后一帧接得上后面那一段的 cutin 和拄杖
+            JsonObject pose = anims.getAsJsonObject("ult_pose");
+            assertFalse(pose.get("loop").getAsBoolean());
+            assertEquals(KohakuUltimatePose.POSE / 20.0, pose.get("animation_length").getAsDouble(), 1e-6);
+            JsonObject bones = pose.getAsJsonObject("bones");
+            JsonObject left = bones.getAsJsonObject("LeftArm").getAsJsonObject("rotation");
+            for (int tick : new int[]{KohakuUltimatePose.TOSS, KohakuUltimatePose.CATCH, KohakuUltimatePose.SETTLED})
+                assertTrue(left.keySet().stream().anyMatch(k -> Math.abs(Double.parseDouble(k) * 20 - tick) < 1e-6), "LeftArm 第 " + tick + " 刻");
+            assertEquals(last(anims.getAsJsonObject("cutin").getAsJsonObject("bones").getAsJsonObject("LeftArm").get("rotation")), last(left));
+            JsonObject hold = anims.getAsJsonObject("hold_mainhand#logos_dimension:companion_staffs").getAsJsonObject("bones");
+            for (String bone : List.of("RightArm", "RightForeArm", "RightHand"))
+                assertEquals(last(hold.getAsJsonObject(bone).get("rotation")), last(bones.getAsJsonObject(bone).get("rotation")), bone);
         }
+    }
+
+    /** 一条轨道最后一帧的角度（只有一个值的轨道就是它）。 */
+    private static List<Double> last(com.google.gson.JsonElement channel) {
+        com.google.gson.JsonArray v;
+        if (channel.isJsonArray()) {
+            v = channel.getAsJsonArray();
+        } else {
+            JsonObject keys = channel.getAsJsonObject();
+            String end = keys.keySet().stream().max(java.util.Comparator.comparingDouble(Double::parseDouble)).orElseThrow();
+            var k = keys.get(end);
+            v = k.isJsonArray() ? k.getAsJsonArray() : k.getAsJsonObject().getAsJsonArray("post");
+        }
+        List<Double> out = new java.util.ArrayList<>();
+        for (var e : v) out.add(Math.round(e.getAsDouble() * 1000) / 1000.0 + 0.0);
+        return out;
     }
 }

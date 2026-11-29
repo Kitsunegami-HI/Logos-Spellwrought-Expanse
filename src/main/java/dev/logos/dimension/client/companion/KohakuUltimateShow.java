@@ -48,7 +48,8 @@ public final class KohakuUltimateShow implements UltimateShow {
     }
 
     private static UltimateShow begin(UltimatePayloads.Cast cast) {
-        KohakuUltimate.Beats b = cast.condensed() ? KohakuUltimate.CONDENSED : KohakuUltimate.FULL;
+        // 三版长度不同：亮相以后那一版（她档案里用的）、旧的完整版和缩短版
+        KohakuUltimate.Beats b = KohakuUltimate.beats(cast.length());
         face(cast);
         KohakuUltimateFx.start(cast, b);
         UltimateFilm film = film(cast, b);
@@ -152,7 +153,7 @@ public final class KohakuUltimateShow implements UltimateShow {
      * 客户端也让她一下子面朝目标：服务端转过去了，客户端的身体朝向却要被头拖着慢慢转（站着不动时身体只跟到离头 75° 以内），
      * 缩短版一开演就是特写，会拍到她的背。所有看得见她的客户端都这样摆，大家看到的一样。
      */
-    private static void face(UltimatePayloads.Cast cast) {
+    static void face(UltimatePayloads.Cast cast) {
         var level = Minecraft.getInstance().level;
         if (level == null || !(level.getEntity(cast.performer()) instanceof LivingEntity e)) return;
         Vec3 d = cast.aim().subtract(e.position());
