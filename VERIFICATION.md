@@ -3272,3 +3272,13 @@ Complementary r5.9.3 会输出来自光影包的 `BIOME_SULFUR_CAVES` / `inSulfu
 ```
 
 光影测试使用 `-PldTestSeedDir=/absolute/path/seed`；seed 放入所需 `mods/`、`shaderpacks/` 和 `config/iris.properties`。它只复制到每次清空的 `runs/uiTest` 开发目录，依赖和光影包不提交到源码仓库。
+
+## 浅水泽原
+
+2026-11-29：新增沼泽群系浅水泽原（`cloudsea_shallow_marsh`），见 [docs/SHALLOW_MARSH.md](docs/SHALLOW_MARSH.md)。
+
+| 层级 | 结果 |
+| --- | --- |
+| 数据校验 | `tools/shallow_marsh.py` 连跑两次结果一致；按 `FeatureOrderTest` 的规则离线检查维度内全部 39 个群系，特征顺序无环、没有特征跨阶段 |
+| 单元测试 / GameTest | 交给 PR 的 CI（`./gradlew test build`、`runGameTestServer`），以 CI 结果为准 |
+| 客户端 / 进游戏 | 未做：浅水深度、泥岛比例、群系面积占比（`cloudsea_biome_census`）还没有实测 |
