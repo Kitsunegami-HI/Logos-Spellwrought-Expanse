@@ -126,10 +126,16 @@ public final class ExplosionMaidGameTests {
         pool.setMana(3000);
         int before = ExplosionMagic.blasts();
 
-        // 魔力池里只有 3000：一点都不拿去蓄（只会随时间回一点），也不放
+        // 魔力池里只有 3000：一点都不拿去蓄（只会随时间回一点），也不放。每刻都看：蓄到一半再退回的话，只看最后一刻看不出来
+        double[] lowest = {pool.mana()};
+        boolean[] waiting = {true};
+        h.onEachTick(() -> {
+            if (waiting[0]) lowest[0] = Math.min(lowest[0], pool.mana());
+        });
         h.runAfterDelay(80, () -> {
+            waiting[0] = false;
             h.assertTrue(PageCheck.hasPage(maid), "女仆手里的爆裂魔杖补上了载页");
-            h.assertTrue(pool.mana() >= 3000 - 1e-6 && ExplosionMagic.blasts() == before, "不到 6400 不蓄力：魔力池还剩 " + pool.mana());
+            h.assertTrue(lowest[0] >= 3000 - 1e-6 && ExplosionMagic.blasts() == before, "不到 6400 不蓄力：80 刻里魔力池最低 " + lowest[0]);
             boolean savedTerrain = ServerConfig.EXPLOSION_BREAKS_TERRAIN.get();
             int savedRadius = ServerConfig.EXPLOSION_RADIUS.get();
             ServerConfig.EXPLOSION_BREAKS_TERRAIN.set(false);
