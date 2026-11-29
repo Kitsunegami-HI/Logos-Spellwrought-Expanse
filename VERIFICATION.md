@@ -1,5 +1,16 @@
 # 首版验证记录
 
+## 车万女仆拿爆裂魔杖：蓄力前等魔力攒够的注入挂回去（2026-11-29）
+
+分支 `fix/maid-explosion-charge`，基于 main `f06b41dc`（#339）。Logos 把女仆蓄力从 `compat/tlm/CastSpells.begin` 挪进了 `MaidCaster.beginCharge`（#474），`mixin/ExplosionMaidChargeMixin` 还挂在 `CastSpells.begin` 上，`require = 0` 所以没报错，一直没生效：女仆魔力池不到 6400 也照常拿全部魔力去蓄，松手时 `ExplosionStaffCastMixin` 发现没注满又退回去，看上去一直在蓄、一直放不出来。现在注入 `MaidCaster.beginCharge` 头上（参数和原来的 `begin` 一样，返回 false 表示没开始蓄），仍是 `@Pseudo`、`require = 0`。Logos jar 用 `builds/lacerta-jars/logos-0.7.2.jar`（含 main 到 #492，`compat/tlm` 和 `Casting` 的方法签名和 main 一致），车万女仆 `touhoulittlemaid-2.0.0-neoforge+mc26.1.2-snapshot.jar`。
+
+| 项 | 结果 |
+|---|---|
+| 测试改动 | `explosion_maid_casts` 原来只在第 80 刻看一次魔力池，蓄到一半退回的话看不出来；改成每刻记最低值 |
+| 装车万女仆（`-Ptlm_jar -Ptlm`） | 改注入点之前跑加强后的测试：**失败**，80 刻里魔力池最低 2628（她拿 3000 去蓄了）。改之后 **1/1**，`-PdimensionTestRepeat=5` **5/5** |
+| 不装车万女仆 | 世界测试 `explosion_*` **4/4**；`./gradlew build` 通过（单元 577 个全过） |
+| 没测 | 真实客户端里看女仆蓄力；女仆副手拿法典、法典上有治疗页时，不到 6400 也一样不放（注入不看是哪一页，和原来一样） |
+
 ## 拉塞塔同伴（阶段 E：鳞之契与初遇，2026-11-28）
 
 分支 `feat/lacerta-seals`，基于 main `07676443`（#318 阶段 D）。做了什么、和设计稿不同的地方见 [拉塞塔](docs/LACERTA_COMPANION.md) 第 21 节。维护者这一轮定的：契印照第 4 节锁回去；诸武精通拆出去先讨论；初遇照第 3.1 节；没有的契印动作先借现成的。jar 同阶段 A（`builds/lacerta-jars/`）。

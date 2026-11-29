@@ -8,19 +8,21 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 车万女仆（Logos 的女仆兼容 {@code compat/tlm/CastSpells}）拿着爆裂魔杖时，魔力池里攒够 6400 才开始蓄力：
+ * 车万女仆（Logos 的女仆兼容 {@code compat/tlm/MaidCaster}）拿着爆裂魔杖时，魔力池里攒够 6400 才开始蓄力：
  * 爆裂魔法必须注满才放，上限不到 6400 的女仆就一直不放。没装车万女仆时这个类从不加载，注入也就不发生；
- * Logos 改了 {@code begin} 时注入不上，女仆会拿现有的魔力去蓄，不满时注入的魔力退回她的魔力池（见 {@link ExplosionStaffPage#cast}）。
+ * Logos 改了 {@code beginCharge} 时注入不上，不会崩，但女仆会拿现有的魔力去蓄，不满时注入的魔力退回她的魔力池
+ * （见 {@link ExplosionStaffPage#cast}），看上去一直在蓄、一直放不出来。{@code gametest/ExplosionMaidGameTests} 每刻看她的魔力池，注入不上时会失败。
  */
 @Pseudo
-@Mixin(targets = "dev.logos.compat.tlm.CastSpells", remap = false)
+@Mixin(targets = "dev.logos.compat.tlm.MaidCaster", remap = false)
 abstract class ExplosionMaidChargeMixin {
-    @Inject(method = "begin", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "beginCharge", at = @At("HEAD"), cancellable = true, require = 0)
     private void logos_dimension$waitForFull(@Coerce LivingEntity maid, @Coerce ManaVessel pool, @Coerce Object page, @Coerce Object with,
-                                             LivingEntity target, CallbackInfo ci) {
-        if (ExplosionStaffPage.waiting(maid, pool)) ci.cancel();
+                                             LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
+        // 没开始蓄：她的施法照常返回 false，过后再试
+        if (ExplosionStaffPage.waiting(maid, pool)) cir.setReturnValue(false);
     }
 }
