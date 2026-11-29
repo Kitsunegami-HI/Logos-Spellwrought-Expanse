@@ -14,6 +14,7 @@ import dev.logos.dimension.companion.CompanionEntity;
 import dev.logos.dimension.companion.CompanionLines;
 import dev.logos.dimension.companion.Companions;
 import dev.logos.dimension.item.LogosNatureBridge;
+import dev.logos.dimension.ultimate.UltimateCast;
 import dev.logos.dimension.ultimate.UltimateChain;
 import dev.logos.dimension.ultimate.UltimateCooldowns;
 import dev.logos.dimension.ultimate.Ultimates;
@@ -38,8 +39,9 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code ultimate_single}：只有一位同伴，放完不开窗口、不放切入；</li>
  * <li>{@code ultimate_denied}：魔力不够（她说一句、那一格闪红、不扣冷却）；都在冷却（整列抖一下）；</li>
  * <li>{@code ultimate_wheel}：三位同伴，按住 C 打开号令轮盘，甩到第二位松手就是她。</li>
- * <li>{@code ultimate_queue}：同伴的过场关着（{@link Ultimates#COMPANION_FILMS}）：她还在演时再下令就排队，放完接上（第二位演缩短版）；
- *     她演的时候镜头不被接管、主人照常受伤、靶子不定住；连携切入照样放、切入时主人不受伤，汇流时都放开；</li>
+ * <li>{@code ultimate_queue}：两位都放占位的亮相（{@link Ultimates#standIns}，不依赖哪位同伴的档案）：她还在演时再下令就排队，
+ *     演完接上，第二位演的是同一段亮相（没有缩短版）；亮相里主人不受伤、靶子定住，她出手时放开；连携切入照样放、切入时主人不受伤，
+ *     汇流时都放开；</li>
  * <li>{@code ultimate_film}：同伴的过场打开，放一段白梅的过场：过场期间主人不受伤、靶子被定住；游戏放慢到每秒 5 刻，每刻截一张
  *     （{@code ultimate_film_frame_NNN}），拿 tools/frames_to_gif.py 拼成动图看运镜、压暗、速度线、擦镜。做每位的过场时照这个截她的。</li>
  * <li>{@code ultimate_pose}：新写法的占位亮相（{@link Ultimates#standIns}）：一镜到底，亮相里主人不受伤、靶子定住、还没挨打；
@@ -111,6 +113,12 @@ public abstract class UltimateViews extends ChainCutinViews {
 
     static @Nullable CompanionEntity out(ServerPlayer p, int index) {
         return Companions.out(p, Companions.ALL.get(index));
+    }
+
+    /** 第 {@code index} 位同伴（按同伴表）正在演的那一段；没在演是 null。 */
+    static @Nullable UltimateCast castOf(ServerPlayer p, int index) {
+        CompanionEntity c = out(p, index);
+        return c == null ? null : Ultimates.cast(c);
     }
 
     /** 第 {@code index} 位同伴（按同伴表）正在演奥义。 */
@@ -277,17 +285,15 @@ public abstract class UltimateViews extends ChainCutinViews {
     @LDLRegisterClient(name = "ultimate_queue", group = "ultimate", registry = UIScenario.REGISTRY, environment = RegistrationEnvironment.DEV_ONLY)
     public static class Queue extends UltimateViews {
         private Ultimates.Outcome outcome;
-        private long passes;
 
         @Override
         public void define(ScenarioBuilder s) {
-            ultimateStage(s).server("两位同伴、一个靶子，同伴的过场关着", ctx -> {
-                        Ultimates.companionFilms = false;
+            ultimateStage(s).server("两位同伴、一个靶子，都放占位的亮相", ctx -> {
+                        Ultimates.standIns = true;
                         call(ctx.player(), 2);
                         spawnFoe(ctx.player());
                     })
                     .waitUntilServer("都站好了", ctx -> arrived(ctx.player(), 2)).ticks(10)
-                    .step("记下叠层画了几次", ctx -> passes = UltimateFilmRenderer.passes())
                     .server("下令第一位，她还在演又下令", ctx -> {
                         Ultimates.order(ctx.player(), "");
                         outcome = Ultimates.order(ctx.player(), "");
@@ -295,19 +301,22 @@ public abstract class UltimateViews extends ChainCutinViews {
                     .checkServer("精灵公主排上了，还没扣冷却", ctx -> outcome == Ultimates.Outcome.QUEUED
                             && Ultimates.queued(ctx.player()).equals(List.of("elf_princess"))
                             && Ultimates.cooldown(ctx.player(), Companions.PRINCESS_DEF) == 0)
-                    .ticks(3)
-                    .checkServer("没有过场：主人照常受伤，靶子没被定住", ctx -> {
+                    .waitUntilServer("亮相里靶子被定住", ctx -> foe != null && Ultimates.frozen(foe))
+                    .checkServer("亮相里主人不受伤", ctx -> {
                         float health = ctx.player().getHealth();
                         ctx.player().hurtServer(ctx.player().level(), ctx.player().damageSources().generic(), 4);
-                        return ctx.player().getHealth() < health && !Ultimates.cinematic(ctx.player()) && foe != null && !Ultimates.frozen(foe);
+                        return ctx.player().getHealth() == health && Ultimates.cinematic(ctx.player());
                     })
-                    .waitUntil("本机收到了她这一段", ctx -> UltimateClient.showing() > 0).ticks(5)
-                    .check("镜头没被接管，也没盖叠层", ctx -> UltimateFilm.playing() == null && !CameraDirector.active()
-                            && UltimateFilmRenderer.passes() == passes)
-                    .waitUntilServer("白梅放完，精灵公主接上，演缩短版", ctx -> {
-                        CompanionEntity princess = out(ctx.player(), 1);
-                        var cast = princess == null ? null : Ultimates.cast(princess);
-                        return cast != null && cast.condensed() && Ultimates.queued(ctx.player()).isEmpty();
+                    .waitUntil("本机镜头在她身上", ctx -> UltimateFilm.playing() != null && CameraDirector.active())
+                    .waitUntilServer("白梅亮相完了", ctx -> {
+                        UltimateCast cast = castOf(ctx.player(), 0);
+                        return cast != null && !cast.posing();
+                    })
+                    .checkServer("她出手时保护放开、靶子能动，精灵公主还排着", ctx -> !Ultimates.cinematic(ctx.player())
+                            && foe != null && !Ultimates.frozen(foe) && Ultimates.queued(ctx.player()).equals(List.of("elf_princess")))
+                    .waitUntilServer("白梅演完，精灵公主接上：同一段亮相，没有缩短版", ctx -> {
+                        UltimateCast cast = castOf(ctx.player(), 1);
+                        return cast != null && !cast.condensed() && cast.pose() > 0 && cast.posing() && Ultimates.queued(ctx.player()).isEmpty();
                     })
                     .waitUntilServer("两位都放完，到了切入", ctx -> Ultimates.phase(ctx.player()) == UltimateChain.Phase.CUTIN)
                     .checkServer("切入照样算过场：主人不受伤", ctx -> {
