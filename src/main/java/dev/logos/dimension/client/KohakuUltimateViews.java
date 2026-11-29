@@ -5,17 +5,15 @@ import com.lowdragmc.lowdraglib2.registry.annotation.LDLRegisterClient;
 import com.lowdragmc.lowdraglib2.uitest.*;
 import dev.logos.dimension.client.camera.CameraDirector;
 import dev.logos.dimension.client.companion.KohakuUltimateFx;
-import dev.logos.dimension.client.companion.KohakuUltimateScreen;
-import dev.logos.dimension.client.companion.KohakuUltimateShow;
-import dev.logos.dimension.client.ultimate.UltimateClient;
 import dev.logos.dimension.client.ultimate.UltimateFilm;
-import dev.logos.dimension.client.ultimate.UltimateFilmRenderer;
 import dev.logos.dimension.companion.CompanionDef;
 import dev.logos.dimension.companion.CompanionEntity;
 import dev.logos.dimension.companion.Companions;
 import dev.logos.dimension.companion.KohakuSeal;
 import dev.logos.dimension.companion.KohakuUltimate;
+import dev.logos.dimension.companion.KohakuUltimatePose;
 import dev.logos.dimension.item.LogosNatureBridge;
+import dev.logos.dimension.ultimate.PosedUltimate;
 import dev.logos.dimension.ultimate.UltimateCast;
 import dev.logos.dimension.ultimate.UltimateChain;
 import dev.logos.dimension.ultimate.Ultimates;
@@ -33,9 +31,10 @@ import org.jspecify.annotations.Nullable;
  * 实际客户端检查琥珀的奥义「星辰花炼成 · 凝时琥珀」（docs/KOHAKU_COMPANION.md 第 20 节），一组 {@code kohaku_ultimate}。
  * 白瓷台上琥珀站在左前方，台子后面三只不动的尸壳当敌群，玩家对准它们：
  * <ul>
- * <li>{@code kohaku_ultimate_full}：只有她一位，放完整版，放慢逐刻截帧（{@code kohaku_ult_full_NNN}，拿 tools/frames_to_gif.py 拼成动图看节奏和运镜）；
- *     打中了靶子、阵里三只都被凝时、身上画着晶壳，自己的后期画了、抓下了那一帧，放完镜头回来；</li>
- * <li>{@code kohaku_ultimate_condensed}：白梅先放，她第二位接上，演缩短版（42 刻），同样逐刻截帧（{@code kohaku_ult_short_NNN}）；</li>
+ * <li>{@code kohaku_ultimate_pose}：只有她一位。先全速放一次：亮相里主人不受伤、靶子定住、还没挨打、指尖的琥珀画着；亮相以后保护放开，
+ *     镜头交还给玩家，她在玩家视角里弹出琥珀、星辰花打中靶子，阵里三只都被凝时；再放一次，放慢到每秒 3 刻逐刻截帧
+ *     （{@code kohaku_ult_pose_NNN}，拿 tools/frames_to_gif.py 拼成动图看镜头稳不稳、她面朝镜头、从主人那边交还、交还后才打中）；</li>
+ * <li>{@code kohaku_ultimate_second}：白梅先放，她第二位接上，演的还是同一段亮相（没有缩短版）；</li>
  * <li>{@code kohaku_ultimate_relay}：她第一位放，出手时炼金回流返还主人 280 的四成（112）；凝时时间到了也被按着，白梅接上打中被封着的靶子，
  *     琥珀壳碎开一下；白梅演完就放开。</li>
  * </ul>
@@ -45,8 +44,6 @@ public abstract class KohakuUltimateViews extends UltimateViews {
     static final Vec3 KOHAKU = new Vec3(-1.5, FLOOR + 1, 1.2), SHIRAUME = new Vec3(2.6, FLOOR + 1, 1.2);
     static final List<Vec3> CROWD = List.of(new Vec3(-1.6, FLOOR + 1, 6.2), new Vec3(2.4, FLOOR + 1, 6.6));
     static final List<Husk> extra = new ArrayList<>();
-    /** 截帧时游戏放慢到每秒几刻。 */
-    static final int RATE = 2;
 
     @Override
     public void configure(ScenarioOptions o) {
@@ -96,13 +93,11 @@ public abstract class KohakuUltimateViews extends UltimateViews {
         return k == null ? null : Ultimates.cast(k);
     }
 
-    /**
-     * 逐刻截第 {@code from} 到 {@code to} 张（{@code <name>_NNN}）。游戏要先放慢（{@code /tick rate}）：截一张图要一两百毫秒，
-     * 放得不够慢时两张之间会过好几刻，动图的节奏就不对了。
-     */
-    static ScenarioBuilder frames(ScenarioBuilder s, String name, int from, int to) {
-        for (int i = from; i < to; i++) s.ticks(1).screenshot(String.format("%s_%03d", name, i));
-        return s;
+    /** 她身上播的是亮相的动作 {@code ult_pose}（不是坐着、趴着打盹的那几段）。 */
+    static boolean posing(ServerPlayer p) {
+        CompanionEntity k = kohaku(p);
+        var move = k == null ? null : k.npcCombatMove();
+        return move != null && "ult_pose".equals(move.animation());
     }
 
     static ScenarioBuilder kohakuTeardown(ScenarioBuilder s) {
@@ -110,58 +105,67 @@ public abstract class KohakuUltimateViews extends UltimateViews {
         return ultimateTeardown(s);
     }
 
-    @LDLRegisterClient(name = "kohaku_ultimate_full", group = "kohaku_ultimate", registry = UIScenario.REGISTRY, environment = RegistrationEnvironment.DEV_ONLY)
-    public static class Full extends KohakuUltimateViews {
-        private long passes, captures, filmPasses;
+    @LDLRegisterClient(name = "kohaku_ultimate_pose", group = "kohaku_ultimate", registry = UIScenario.REGISTRY, environment = RegistrationEnvironment.DEV_ONLY)
+    public static class Pose extends KohakuUltimateViews {
         private float health0;
-        private int struck;
 
         @Override
         public void define(ScenarioBuilder s) {
-            filmStage(s).server("琥珀一位、三只尸壳", ctx -> {
+            ultimateStage(s).server("琥珀一位、三只尸壳", ctx -> {
                         callParty(ctx.player(), Companions.KOHAKU_DEF);
                         spawnCrowd(ctx.player());
                     })
                     .waitUntilServer("站好了", ctx -> arrived(ctx.player(), 1)).ticks(10)
-                    .step("记下后期画了几次", ctx -> {
-                        passes = KohakuUltimateScreen.passes();
-                        captures = KohakuUltimateScreen.captures();
-                        filmPasses = UltimateFilmRenderer.passes();
-                    })
-                    .runCommand("tick rate " + RATE)
                     .server("下令", ctx -> {
                         health0 = foeHealth();
                         Ultimates.order(ctx.player(), "");
                     })
-                    .checkServer("她在演完整版（106 刻，第 75 刻出手）", ctx -> {
+                    .checkServer("她在亮相：60 刻，交还以后第 12 刻出手", ctx -> {
                         UltimateCast cast = kohakuCast(ctx.player());
-                        return cast != null && !cast.condensed() && cast.script() instanceof KohakuUltimate k && k.beats() == KohakuUltimate.FULL
-                                && cast.script().length() == 106 && cast.script().impact() == 75;
+                        return cast != null && cast.posing() && cast.pose() == KohakuUltimatePose.POSE && !cast.condensed()
+                                && cast.script() instanceof PosedUltimate p && p.action() instanceof KohakuUltimate k && k.beats() == KohakuUltimate.AFTER_POSE
+                                && cast.script().impact() == KohakuUltimatePose.POSE + KohakuUltimate.AFTER_POSE.impact();
                     })
-                    .waitUntil("过场开始", ctx -> KohakuUltimateShow.playing());
-            frames(s, "kohaku_ult_full", 0, 84)
-                    .checkServer("出手了：打中靶子，阵里的三只都被凝时", ctx -> foe != null && foe.getHealth() < health0 && KohakuSeal.sealed(foe)
-                            && extra.stream().allMatch(KohakuSeal::sealed))
-                    .check("身上画着琥珀晶壳，世界里的阵还在", ctx -> KohakuUltimateFx.shells() >= 3 && KohakuUltimateFx.live() > 0);
-            frames(s, "kohaku_ult_full", 84, 112)
-                    .runCommand("tick rate 20")
-                    .check("她自己的后期画了，抓下了凝时那一帧，过场叠层也画了", ctx -> KohakuUltimateScreen.passes() > passes
-                            && KohakuUltimateScreen.captures() > captures && UltimateFilmRenderer.passes() > filmPasses)
-                    .waitUntil("放完，镜头回来了", ctx -> UltimateFilm.playing() == null && !CameraDirector.active())
-                    .screenshot("kohaku_ult_after")
-                    .checkServer("单人奥义：不开窗口", ctx -> Ultimates.phase(ctx.player()) == UltimateChain.Phase.IDLE)
-                    .waitUntilServer("凝时 3.5 秒以后放开", ctx -> foe != null && !KohakuSeal.sealed(foe) && extra.stream().noneMatch(KohakuSeal::sealed));
+                    .waitUntilServer("亮相里靶子被定住", ctx -> foe != null && Ultimates.frozen(foe))
+                    .checkServer("亮相里主人不受伤，靶子还没挨打", ctx -> {
+                        float health = ctx.player().getHealth();
+                        ctx.player().hurtServer(ctx.player().level(), ctx.player().damageSources().generic(), 4);
+                        return ctx.player().getHealth() == health && Ultimates.cinematic(ctx.player()) && foeHealth() == health0;
+                    })
+                    .waitUntil("镜头在她身上，指尖的琥珀画着", ctx -> UltimateFilm.playing() != null && CameraDirector.active()
+                            && KohakuUltimateFx.posing() > 0)
+                    .checkServer("她站着摆亮相的动作", ctx -> posing(ctx.player()))
+                    .waitUntilServer("亮相刚完", ctx -> {
+                        UltimateCast cast = kohakuCast(ctx.player());
+                        return cast != null && !cast.posing();
+                    })
+                    .checkServer("她还在出手，保护已经放开、靶子能动、还没挨打", ctx -> kohakuCast(ctx.player()) != null && !Ultimates.cinematic(ctx.player())
+                            && foe != null && !Ultimates.frozen(foe) && foeHealth() == health0)
+                    .waitUntil("镜头交还给玩家", ctx -> UltimateFilm.playing() == null && !CameraDirector.active())
+                    .waitUntilServer("在玩家视角里打中靶子", ctx -> foeHealth() < health0)
+                    .checkServer("阵里的三只都被凝时", ctx -> foe != null && KohakuSeal.sealed(foe) && extra.stream().allMatch(KohakuSeal::sealed))
+                    .check("身上画着琥珀晶壳", ctx -> KohakuUltimateFx.shells() >= 3)
+                    .waitUntilServer("演完回到常态", ctx -> Ultimates.phase(ctx.player()) == UltimateChain.Phase.IDLE && kohakuCast(ctx.player()) == null)
+                    .waitUntilServer("凝时 3.5 秒以后放开", ctx -> foe != null && !KohakuSeal.sealed(foe) && extra.stream().noneMatch(KohakuSeal::sealed))
+                    .server("再放一次，慢放截帧", ctx -> {
+                        Ultimates.reset(ctx.player());
+                        Ultimates.order(ctx.player(), "");
+                    })
+                    .waitUntil("镜头在她身上", ctx -> UltimateFilm.playing() != null)
+                    // 主人站着不动好一阵了，她多半已经凑过来坐下、趴着打盹：一下令就要站起来摆亮相
+                    .checkServer("她从闲着的样子里站起来摆亮相", ctx -> posing(ctx.player()));
+            // 亮相 60 刻 + 交还以后出手 34 刻，多截几张看收尾
+            film(s, "kohaku_ult_pose", 100, 3)
+                    .waitUntilServer("演完回到常态", ctx -> Ultimates.phase(ctx.player()) == UltimateChain.Phase.IDLE);
             kohakuTeardown(s);
         }
     }
 
-    @LDLRegisterClient(name = "kohaku_ultimate_condensed", group = "kohaku_ultimate", registry = UIScenario.REGISTRY, environment = RegistrationEnvironment.DEV_ONLY)
-    public static class Condensed extends KohakuUltimateViews {
-        private long passes;
-
+    @LDLRegisterClient(name = "kohaku_ultimate_second", group = "kohaku_ultimate", registry = UIScenario.REGISTRY, environment = RegistrationEnvironment.DEV_ONLY)
+    public static class Second extends KohakuUltimateViews {
         @Override
         public void define(ScenarioBuilder s) {
-            filmStage(s).server("白梅和琥珀、三只尸壳", ctx -> {
+            ultimateStage(s).server("白梅和琥珀、三只尸壳", ctx -> {
                         callParty(ctx.player(), Companions.SHIRAUME_DEF, Companions.KOHAKU_DEF);
                         spawnCrowd(ctx.player());
                     })
@@ -171,20 +175,14 @@ public abstract class KohakuUltimateViews extends UltimateViews {
                         CompanionEntity w = Companions.out(ctx.player(), Companions.SHIRAUME_DEF);
                         return w != null && !Ultimates.performing(w);
                     })
-                    .waitUntil("客户端看到接力窗口", ctx -> UltimateClient.status().chainPhase() == UltimateChain.Phase.WINDOW).ticks(4)
-                    .step("记下后期画了几次", ctx -> passes = KohakuUltimateScreen.passes())
-                    .runCommand("tick rate " + RATE);
-            press(s, "接琥珀")
-                    .checkServer("琥珀第二位接上，演缩短版（42 刻）", ctx -> {
+                    .waitUntilServer("接力窗口开着", ctx -> Ultimates.phase(ctx.player()) == UltimateChain.Phase.WINDOW)
+                    .server("接琥珀", ctx -> Ultimates.order(ctx.player(), "kohaku"))
+                    .checkServer("琥珀第二位接上，演的还是同一段亮相", ctx -> {
                         UltimateCast cast = kohakuCast(ctx.player());
-                        return cast != null && cast.condensed() && cast.stage().index() == 1 && cast.script().length() == 42
-                                && cast.script().length() <= dev.logos.dimension.ultimate.UltimateDef.MAX_CONDENSED;
+                        return cast != null && cast.stage().index() == 1 && !cast.condensed() && cast.posing()
+                                && cast.pose() == KohakuUltimatePose.POSE && cast.script() instanceof PosedUltimate;
                     })
-                    .waitUntil("过场开始", ctx -> KohakuUltimateShow.playing());
-            frames(s, "kohaku_ult_short", 0, 46)
-                    .runCommand("tick rate 20")
-                    .check("后期画了", ctx -> KohakuUltimateScreen.passes() > passes)
-                    .checkServer("打中、凝时", ctx -> foe != null && KohakuSeal.sealed(foe))
+                    .waitUntil("本机在放她的亮相", ctx -> UltimateFilm.playing() != null && KohakuUltimateFx.posing() > 0)
                     .waitUntilServer("两位都放完，进连携切入", ctx -> Ultimates.phase(ctx.player()) == UltimateChain.Phase.CUTIN
                             || Ultimates.phase(ctx.player()) == UltimateChain.Phase.CONVERGED);
             kohakuTeardown(s);
@@ -194,13 +192,13 @@ public abstract class KohakuUltimateViews extends UltimateViews {
     @LDLRegisterClient(name = "kohaku_ultimate_relay", group = "kohaku_ultimate", registry = UIScenario.REGISTRY, environment = RegistrationEnvironment.DEV_ONLY)
     public static class Relay extends KohakuUltimateViews {
         private double manaPaid, manaBefore, manaAfter;
-        private int ageBefore;
-        private int cracks;
+        private int ageBefore, cracks;
         private float health;
 
         @Override
         public void define(ScenarioBuilder s) {
-            filmStage(s).server("琥珀和白梅、三只尸壳", ctx -> {
+            int impact = KohakuUltimatePose.POSE + KohakuUltimate.AFTER_POSE.impact();
+            ultimateStage(s).server("琥珀和白梅、三只尸壳", ctx -> {
                         callParty(ctx.player(), Companions.SHIRAUME_DEF, Companions.KOHAKU_DEF);
                         spawnCrowd(ctx.player());
                     })
@@ -215,7 +213,7 @@ public abstract class KohakuUltimateViews extends UltimateViews {
                     .runCommand("tick rate 2")
                     .waitUntilServer("下一刻出手", ctx -> {
                         UltimateCast cast = kohakuCast(ctx.player());
-                        return cast != null && cast.age() >= KohakuUltimate.FULL.impact();
+                        return cast != null && cast.age() >= impact;
                     })
                     .server("记下出手前的魔力", ctx -> {
                         UltimateCast cast = kohakuCast(ctx.player());
@@ -224,14 +222,15 @@ public abstract class KohakuUltimateViews extends UltimateViews {
                     })
                     .waitUntilServer("出手了", ctx -> {
                         UltimateCast cast = kohakuCast(ctx.player());
-                        return cast == null || cast.age() > KohakuUltimate.FULL.impact();
+                        return cast == null || cast.age() > impact;
                     })
                     .server("记下出手后的魔力", ctx -> manaAfter = LogosNatureBridge.mana(ctx.player()))
                     .runCommand("tick rate 20")
-                    .checkServer("炼金回流：返还 280 的四成（112）", ctx -> ageBefore == KohakuUltimate.FULL.impact() && KohakuUltimate.lastRefund() == 112
+                    .checkServer("炼金回流：返还 280 的四成（112）", ctx -> ageBefore == impact && KohakuUltimate.lastRefund() == 112
                             && manaAfter - manaBefore >= 111 && manaAfter - manaBefore < 125)
                     .waitUntilServer("她演完了", ctx -> kohakuCast(ctx.player()) == null)
-                    .ticks(50)
+                    // 凝时是出手后 70 刻；她出手后还演 22 刻，再等 60 刻就过了
+                    .ticks(60)
                     .checkServer("凝时 3.5 秒早过了，还被馈赠按着", ctx -> foe != null && KohakuSeal.sealed(foe))
                     .check("客户端的晶壳也还在", ctx -> KohakuUltimateFx.shells() >= 1)
                     .screenshot("kohaku_ult_held")
