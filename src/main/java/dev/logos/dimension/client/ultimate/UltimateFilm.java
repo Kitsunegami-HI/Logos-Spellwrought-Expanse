@@ -3,6 +3,7 @@ package dev.logos.dimension.client.ultimate;
 import dev.logos.dimension.camera.CameraPoint;
 import dev.logos.dimension.camera.CameraShot;
 import dev.logos.dimension.client.camera.CameraDirector;
+import dev.logos.dimension.ultimate.UltimateDef;
 import dev.logos.dimension.ultimate.UltimatePayloads;
 import java.util.ArrayList;
 import java.util.List;
@@ -76,6 +77,9 @@ public final class UltimateFilm implements CameraDirector.Rig {
     private final List<Layer> grades = new ArrayList<>(), blurs = new ArrayList<>(), lines = new ArrayList<>(), wipes = new ArrayList<>(),
             shakes = new ArrayList<>(), freezes = new ArrayList<>();
     private int returnTicks = 6;
+    private boolean handoffSet;
+    /** 一镜到底的方位基准（{@link Shot#facing}）：第一帧定下，之后不变。 */
+    private @Nullable Vec3 basis;
     private boolean letterbox;
 
     private UltimateFilm(UltimatePayloads.Cast cast) {
@@ -110,9 +114,30 @@ public final class UltimateFilm implements CameraDirector.Rig {
         return this;
     }
 
-    /** 回到玩家视角用几刻（默认 6，藏在擦镜底下）。 */
+    /** 回到玩家视角用几刻（默认 6，藏在擦镜底下）。旧写法用；新写法用 {@link #handoff}。 */
     public UltimateFilm returning(int ticks) {
         returnTicks = Math.max(1, ticks);
+        handoffSet = true;
+        return this;
+    }
+
+    /**
+     * 一镜到底（新写法，docs/ULTIMATES.md 第三节「亮相」）：整段亮相就是这一镜，从第 0 刻硬切到她身上，镜头在这一镜里平滑地走，
+     * 最后 {@link #handoff} 刻（默认 {@link UltimateDef#HANDOFF}）边走边滑回玩家视角。{@code move} 里用 {@link Shot#smooth}、
+     * {@link Shot#between} 让镜头起停都不顿。
+     */
+    public UltimateFilm take(Move move) {
+        if (!handoffSet) returnTicks = UltimateDef.HANDOFF;
+        return cut(0, Math.max(1, cast.pose()), move);
+    }
+
+    /**
+     * 交还镜头用几刻：镜头从机位平滑地滑回玩家视角（第一人称就滑回眼睛，第三人称滑回他自己的机位），起停都是缓的。
+     * 这几刻里机位照样按 {@link #take} 走，所以可以边绕边回。算在亮相里，最后一刻正好回到玩家手上。
+     */
+    public UltimateFilm handoff(int ticks) {
+        returnTicks = Math.max(1, ticks);
+        handoffSet = true;
         return this;
     }
 
@@ -181,7 +206,8 @@ public final class UltimateFilm implements CameraDirector.Rig {
     public boolean play() {
         Minecraft mc = Minecraft.getInstance();
         if (!cast.filmed() || !mine() || mc.player == null) return false;
-        int length = Math.max(1, cast.length());
+        // 过场只到亮相为止（旧写法的过场是整段）：之后的出手在玩家视角里
+        int length = Math.max(1, cast.pose());
         int back = Math.min(returnTicks, length);
         Vec3 eye = mc.player.getEyePosition();
         CameraShot shot = CameraShot.of(CameraPoint.world(eye), CameraPoint.world(eye.add(mc.player.getViewVector(1))))
@@ -295,6 +321,63 @@ public final class UltimateFilm implements CameraDirector.Rig {
         /** 这一镜走到几成（0–1）。 */
         public float t() {
             return Mth.clamp((age - cut.start) / Math.max(1e-3f, cut.end - cut.start), 0, 1);
+        }
+
+        /** 两头慢、中间快，起停的速度和加速度都是 0（一镜到底的镜头用它，起步、停下都看不出顿）。 */
+        public float smooth() {
+            return smooth(t());
+        }
+
+        /** 第 {@code start} 刻到第 {@code end} 刻（这段奥义的刻数）之间走到几成，两头和 {@link #smooth()} 一样缓；之前是 0，之后是 1。 */
+        public float between(float start, float end) {
+            return smooth(Mth.clamp((age - start) / Math.max(1e-3f, end - start), 0, 1));
+        }
+
+        private static float smooth(float t) {
+            return t * t * t * (t * (t * 6 - 15) + 10);
+        }
+
+        /**
+         * 一镜到底的方位基准（水平）：第一帧时从她指向目标的方向（没有目标时是她面朝的方向），之后不变。
+         * 她在亮相里转身、目标挪动，镜头都不跟着甩。
+         */
+        public Vec3 facing() {
+            if (film.basis == null) film.basis = toward();
+            return film.basis;
+        }
+
+        /**
+         * 和 {@link #around} 一样摆在 {@code center} 周围，但方位按 {@link #facing} 算（0 在她和目标之间，90 在她右手边）。
+         * 一镜到底用它。
+         */
+        public Vec3 orbit(Vec3 center, float yaw, float distance, float height) {
+            double r = Math.toRadians(yaw);
+            Vec3 f = facing(), side = new Vec3(-f.z, 0, f.x);
+            return center.add(f.scale(Math.cos(r) * distance)).add(side.scale(Math.sin(r) * distance)).add(0, height, 0);
+        }
+
+        /** {@code point} 在她的哪个方位（度，同 {@link #orbit}：0 在她和目标之间，90 在她右手边，±180 在她身后）。 */
+        public float yawOf(Vec3 point) {
+            Vec3 d = point.subtract(feet()), f = facing(), side = new Vec3(-f.z, 0, f.x);
+            return (float) Math.toDegrees(Math.atan2(d.dot(side), d.dot(f)));
+        }
+
+        /**
+         * 主人在她的哪个方位（{@link #yawOf}）。交还镜头前先绕到这一边：从这里滑回玩家视角是往外退，不会从她身上穿过去。
+         */
+        public float home() {
+            return yawOf(owner());
+        }
+
+        /** 从方位 {@code from} 转到 {@code to} 走近的那一边：返回和 {@code to} 同一个方位、离 {@code from} 不超过 180 度的角。 */
+        public static float arc(float from, float to) {
+            return from + Mth.wrapDegrees(to - from);
+        }
+
+        /** 演的人身上从脚往上 {@code fraction} 成高的那一点（0.5 是腰，0.9 是脸）。 */
+        public Vec3 body(float fraction) {
+            Entity e = performer();
+            return e == null ? film.cast.aim().add(0, 1.6 * fraction, 0) : e.getPosition(partial).add(0, e.getBbHeight() * fraction, 0);
         }
 
         /** 两头慢、中间快。 */

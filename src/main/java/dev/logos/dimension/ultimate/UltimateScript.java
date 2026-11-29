@@ -17,6 +17,18 @@ public interface UltimateScript {
     /** 第几刻出手：接力窗口从这一刻起算（不是按键的那一刻，免得前摇和跑位吃掉窗口），馈赠也在这一刻交出去。 */
     int impact();
 
+    /**
+     * 亮相有几刻（docs/ULTIMATES.md 第三节「亮相」）：从第 0 刻起这么多刻是过场。下令的玩家的镜头一镜到底，看她摆一个看得清的姿势，
+     * 停在蓄势待发的那一下，最后 {@link UltimateDef#HANDOFF} 刻左右平滑地滑回玩家视角；这几刻里主人和同伴不受伤、附近的敌人定住、
+     * 整个小队停下。亮相以后她在玩家视角里出手，保护放开，伤害（{@link #impact}）也在这时。
+     *
+     * <p>最长 {@link UltimateDef#MAX_POSE} 刻，一般 40–70 刻就够。0 是没有亮相：还没照这个重做的旧脚本（它们的旧过场看
+     * {@link Ultimates#COMPANION_FILMS}）。玩家的最后一击整段都是过场（返回 {@link #length}）。
+     */
+    default int pose() {
+        return 0;
+    }
+
     /** 开演（第 0 刻，在 {@code tick(0)} 之前）：换表情、拿武器、看向目标。 */
     default void start(UltimateCast cast) {}
 

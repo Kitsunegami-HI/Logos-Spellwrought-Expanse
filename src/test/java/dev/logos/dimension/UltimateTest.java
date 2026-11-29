@@ -4,7 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.logos.dimension.ultimate.FinisherTemplate;
 import dev.logos.dimension.ultimate.HeroUltimate;
+import dev.logos.dimension.ultimate.PosedUltimate;
 import dev.logos.dimension.ultimate.RelayGift;
+import dev.logos.dimension.ultimate.StandInUltimate;
 import dev.logos.dimension.ultimate.UltimateChain;
 import dev.logos.dimension.ultimate.UltimateChain.Event;
 import dev.logos.dimension.ultimate.UltimateChain.Phase;
@@ -192,6 +194,33 @@ class UltimateTest {
         assertTrue(UltimateDef.MAX_FULL <= 110 && UltimateDef.MAX_CONDENSED < UltimateDef.MAX_FULL, "完整版不超过 5.5 秒");
     }
 
+    /** 新写法：亮相几秒、伤害在镜头交还以后；占位的那一段就是照这个写的。玩家的最后一击整段都是过场。 */
+    @Test void poseRules() {
+        assertEquals(List.of(), UltimateDef.problems(new StandInUltimate()));
+        assertEquals(0, script(100, 80).pose(), "旧脚本没有亮相");
+        assertEquals(3, UltimateDef.problems(new UltimateScript() {
+            @Override public int length() { return 300; }
+            @Override public int impact() { return 300; }
+            @Override public int pose() { return 120; }
+            @Override public void tick(dev.logos.dimension.ultimate.UltimateCast cast, int t) {}
+        }).size(), "亮相太长、出手在演完以后、亮相以后太长……");
+        assertEquals(1, UltimateDef.problems(new UltimateScript() {
+            @Override public int length() { return 70; }
+            @Override public int impact() { return 30; }
+            @Override public int pose() { return 50; }
+            @Override public void tick(dev.logos.dimension.ultimate.UltimateCast cast, int t) {}
+        }).size(), "还在亮相里就出手");
+        UltimateScript old = script(100, 80);
+        var posed = new PosedUltimate(45, (cast, t) -> {}, old);
+        assertEquals(45, posed.pose());
+        assertEquals(145, posed.length(), "亮相接在前面");
+        assertEquals(125, posed.impact(), "出手往后挪亮相那么多刻");
+        assertEquals(List.of(), UltimateDef.problems(posed), "旧的完整版原样接在亮相后面也合规矩");
+        var finisher = HeroUltimate.PLAYER.script(FinisherTemplate.UNARMED);
+        assertEquals(finisher.length(), finisher.pose());
+        assertTrue(UltimateDef.MAX_POSE <= 100 && UltimateDef.HANDOFF < UltimateDef.MAX_POSE, "亮相不超过 5 秒");
+    }
+
     @Test void heroFinisherFallsBackToBareHands() {
         HeroUltimate hero = HeroUltimate.PLAYER;
         for (FinisherTemplate t : FinisherTemplate.values()) {
@@ -223,7 +252,7 @@ class UltimateTest {
         assertFalse(member.ready(), "放过了");
         assertFalse(new UltimatePayloads.Member("shiraume", 44, 700, 0, false, false, true, 260, true).ready(), "排着队的不能再点");
 
-        var cast = new UltimatePayloads.Cast(9, 3, "hero/unarmed", -1, new Vec3(1.5, 64, -2.25), 2, true, false, true, 2, 1234567890123L, 156, 99);
+        var cast = new UltimatePayloads.Cast(9, 3, "hero/unarmed", -1, new Vec3(1.5, 64, -2.25), 2, true, false, 156, 2, 1234567890123L, 156, 99);
         buf = Unpooled.buffer();
         UltimatePayloads.Cast.CODEC.encode(buf, cast);
         assertEquals(cast, UltimatePayloads.Cast.CODEC.decode(buf));

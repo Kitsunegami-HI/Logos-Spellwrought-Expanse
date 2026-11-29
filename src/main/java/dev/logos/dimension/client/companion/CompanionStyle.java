@@ -2,7 +2,6 @@ package dev.logos.dimension.client.companion;
 
 import dev.logos.dimension.client.cutin.CutinMotes;
 import dev.logos.dimension.client.cutin.CutinShot;
-import dev.logos.dimension.client.ultimate.StandInShow;
 import dev.logos.dimension.client.ultimate.UltimateFilm;
 import dev.logos.dimension.client.ultimate.UltimateShow;
 import dev.logos.dimension.companion.CompanionOutfit;

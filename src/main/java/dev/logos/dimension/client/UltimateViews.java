@@ -42,8 +42,10 @@ import org.jspecify.annotations.Nullable;
  *     她演的时候镜头不被接管、主人照常受伤、靶子不定住；连携切入照样放、切入时主人不受伤，汇流时都放开；</li>
  * <li>{@code ultimate_film}：同伴的过场打开，放一段白梅的过场：过场期间主人不受伤、靶子被定住；游戏放慢到每秒 5 刻，每刻截一张
  *     （{@code ultimate_film_frame_NNN}），拿 tools/frames_to_gif.py 拼成动图看运镜、压暗、速度线、擦镜。做每位的过场时照这个截她的。</li>
+ * <li>{@code ultimate_pose}：新写法的占位亮相（{@link Ultimates#standIns}）：一镜到底，亮相里主人不受伤、靶子定住、还没挨打；
+ *     镜头平滑地交还以后保护放开，她在玩家视角里出手打中靶子。每刻截一张（{@code ultimate_pose_frame_NNN}）。</li>
  * </ul>
- * 每个场景开头把同伴的过场放回默认（{@link #ultimateStage}），要看她的过场的场景用 {@link #filmStage}；收尾也放回默认。
+ * 每个场景开头把旧过场的开关、占位亮相放回默认（{@link #ultimateStage}），要看旧过场的场景用 {@link #filmStage}；收尾也放回默认。
  */
 public abstract class UltimateViews extends ChainCutinViews {
     /** 靶子站在台子后面，准星正好穿过两位同伴中间对着它。 */
@@ -62,6 +64,7 @@ public abstract class UltimateViews extends ChainCutinViews {
         return stage(s, GameType.SURVIVAL, 70).runCommand("difficulty easy")
                 .server("对准台子后面，魔力上限加满，清掉冷却，同伴的过场照默认", ctx -> {
                     Ultimates.companionFilms = Ultimates.COMPANION_FILMS;
+                    Ultimates.standIns = false;
                     aim(ctx.player(), EYE, FOE.add(0, 1, 0));
                     boostMana(ctx.player());
                     Ultimates.reset(ctx.player());
@@ -155,6 +158,7 @@ public abstract class UltimateViews extends ChainCutinViews {
             ctx.server().execute(() -> {
                 ctx.server().tickRateManager().setTickRate(20);
                 Ultimates.companionFilms = Ultimates.COMPANION_FILMS;
+                Ultimates.standIns = false;
                 removeFoe();
                 for (ServerPlayer p : ctx.server().getPlayerList().getPlayers()) {
                     dismissAll(p);
@@ -342,6 +346,50 @@ public abstract class UltimateViews extends ChainCutinViews {
             film(s, "ultimate_film_frame", 32, 5)
                     .check("叠层画了", ctx -> UltimateFilmRenderer.passes() > passes)
                     .waitUntil("放完，镜头回来了", ctx -> UltimateFilm.playing() == null && !CameraDirector.active());
+            ultimateTeardown(s);
+        }
+    }
+
+    @LDLRegisterClient(name = "ultimate_pose", group = "ultimate", registry = UIScenario.REGISTRY, environment = RegistrationEnvironment.DEV_ONLY)
+    public static class PoseTake extends UltimateViews {
+        private float health0;
+
+        @Override
+        public void define(ScenarioBuilder s) {
+            ultimateStage(s).server("一位同伴、一个靶子，放占位的亮相", ctx -> {
+                        Ultimates.standIns = true;
+                        call(ctx.player(), 1);
+                        spawnFoe(ctx.player());
+                    })
+                    .waitUntilServer("站好了", ctx -> arrived(ctx.player(), 1)).ticks(10)
+                    .server("下令", ctx -> {
+                        health0 = foeHealth();
+                        Ultimates.order(ctx.player(), "");
+                    })
+                    .waitUntilServer("亮相里靶子被定住", ctx -> foe != null && Ultimates.frozen(foe))
+                    .checkServer("亮相里主人不受伤，靶子还没挨打", ctx -> {
+                        float health = ctx.player().getHealth();
+                        ctx.player().hurtServer(ctx.player().level(), ctx.player().damageSources().generic(), 4);
+                        return ctx.player().getHealth() == health && Ultimates.cinematic(ctx.player()) && foeHealth() == health0;
+                    })
+                    .waitUntil("镜头在她身上", ctx -> UltimateFilm.playing() != null && CameraDirector.active())
+                    .waitUntilServer("亮相刚完", ctx -> {
+                        CompanionEntity c = out(ctx.player(), 0);
+                        var cast = c == null ? null : Ultimates.cast(c);
+                        return cast != null && !cast.posing();
+                    })
+                    .checkServer("她还在出手，保护已经放开、靶子能动", ctx -> performing(ctx.player(), 0) && !Ultimates.cinematic(ctx.player())
+                            && foe != null && !Ultimates.frozen(foe))
+                    .waitUntil("镜头交还给玩家", ctx -> UltimateFilm.playing() == null && !CameraDirector.active())
+                    .waitUntilServer("在玩家视角里打中靶子", ctx -> foeHealth() < health0)
+                    .waitUntilServer("演完回到常态", ctx -> Ultimates.phase(ctx.player()) == UltimateChain.Phase.IDLE)
+                    .server("再放一次，慢放截帧", ctx -> {
+                        Ultimates.reset(ctx.player());
+                        Ultimates.order(ctx.player(), "");
+                    })
+                    .waitUntil("镜头在她身上", ctx -> UltimateFilm.playing() != null);
+            film(s, "ultimate_pose_frame", 60, 3)
+                    .waitUntilServer("演完回到常态", ctx -> Ultimates.phase(ctx.player()) == UltimateChain.Phase.IDLE);
             ultimateTeardown(s);
         }
     }

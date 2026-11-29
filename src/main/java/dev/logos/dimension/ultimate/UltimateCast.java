@@ -39,12 +39,12 @@ public final class UltimateCast {
     private final UltimateScript script;
     private final long seed;
     private final Vec3 aim;
-    private final boolean filmed;
+    private final int pose;
     private @Nullable LivingEntity target;
     int age;
 
     UltimateCast(ServerPlayer owner, LivingEntity performer, @Nullable CompanionDef def, String key, UltimateChain chain, UltimateChain.Stage stage,
-                 UltimateScript script, long seed, @Nullable LivingEntity target, Vec3 aim, boolean filmed) {
+                 UltimateScript script, long seed, @Nullable LivingEntity target, Vec3 aim, int pose) {
         this.owner = owner;
         this.performer = performer;
         this.def = def;
@@ -55,7 +55,7 @@ public final class UltimateCast {
         this.seed = seed;
         this.target = target;
         this.aim = aim;
-        this.filmed = filmed;
+        this.pose = pose;
     }
 
     /** 为谁演（下令的玩家）。 */
@@ -87,17 +87,29 @@ public final class UltimateCast {
         return stage;
     }
 
-    /** 演缩短版（连携里第二位起）。 */
+    /** 旧写法演缩短版（连携里第二位起）。有亮相的新写法只有一版，总是 false。 */
     public boolean condensed() {
-        return UltimateDef.condensed(stage);
+        return script.pose() <= 0 && UltimateDef.condensed(stage);
     }
 
     /**
-     * 这一段有过场：玩家的最后一击总是有，同伴的看 {@link Ultimates#COMPANION_FILMS}。没有时下令的玩家的镜头不被接管，
-     * 脚本也别给他闪冲击帧（{@code ScreenEffects.flash}），主人和同伴不无敌、敌人不定住。
+     * 这一段的过场有几刻，开演时定下：有亮相的新脚本是它的 {@link UltimateScript#pose}；玩家的最后一击是整段；
+     * 还没重做的旧脚本看 {@link Ultimates#COMPANION_FILMS}（开着是整段，关着是 0）。
+     */
+    public int pose() {
+        return pose;
+    }
+
+    /**
+     * 这一段有过场。没有时下令的玩家的镜头不被接管，脚本也别给他闪冲击帧（{@code ScreenEffects.flash}），主人和同伴不无敌、敌人不定住。
      */
     public boolean filmed() {
-        return filmed;
+        return pose > 0;
+    }
+
+    /** 这一刻还在过场里：过场期间的保护（主人和同伴不受伤、敌人定住、整个小队停下）只在这时算，冲击帧也只在这时闪。 */
+    public boolean posing() {
+        return age < pose;
     }
 
     public UltimateScript script() {

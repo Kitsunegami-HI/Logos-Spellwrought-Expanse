@@ -64,6 +64,12 @@ public final class HeroFinisher implements UltimateScript {
         return HeroFinisherTimeline.LENGTH;
     }
 
+    /** 玩家的最后一击整段都是过场。 */
+    @Override
+    public int pose() {
+        return length();
+    }
+
     @Override
     public int impact() {
         return IMPACT;
