@@ -6,8 +6,12 @@ import dev.logos.dimension.client.longsword.LongswordRig;
 import dev.logos.dimension.companion.LacertaCompanion;
 import dev.logos.dimension.foxfire.FoxfireFlame;
 import dev.logos.dimension.item.CrimsonFlameLongswordItem;
+import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -22,16 +26,39 @@ public final class CrimsonOnBone {
     /** 凝聚、消散边缘的颜色：龙炎的焰心。 */
     static final int EDGE = FoxfireFlame.DRAGON.bright;
 
+    /** 剑尖、剑首在 {@code Weapon} 骨骼里的位置（格）：网格里剑尖在 (0, 29.38)、剑首在 (0, -4.69) 像素（同烘焙工具），乘 {@link #SCALE}。 */
+    static final float TIP = 29.38f * SCALE / 16, POMMEL = -4.69f * SCALE / 16;
+    /** 奥义亮相的龙炎（{@code flare} 1）时剑身的发光多强、偏什么颜色。 */
+    static final float GLOW = .4f, FLARE_GLOW = 1;
+    static final int FLARE_COLOR = 0xFFB050;
+
     private static int draws;
+    /** 每位拉塞塔的剑这一帧在世界里的位置（剑首、剑尖），实体 ID → 两点；奥义亮相时龙炎顺着它从护手烧到剑尖（{@link LacertaUltimatePoseShow}）。 */
+    private static final Map<Integer, Vec3[]> BLADES = new HashMap<>();
 
     private CrimsonOnBone() {}
+
+    /** {@code id} 那位拉塞塔的剑最近一帧在世界里的剑首、剑尖；没画过是 null。 */
+    public static Vec3 @Nullable [] blade(int id) {
+        return BLADES.get(id);
+    }
 
     public static int draws() {
         return draws;
     }
 
-    /** {@code progress}：小于 0 是完整的剑；0–1 凝出来（{@code appear}）或散掉的进度。 */
-    static void submit(PoseStack pose, SubmitNodeCollector out, int light, float progress, boolean appear, Object key) {
+    /**
+     * {@code progress}：小于 0 是完整的剑；0–1 凝出来（{@code appear}）或散掉的进度。{@code flare} 0–1：奥义亮相里龙炎燃起来，
+     * 剑身的发光更亮、偏金。顺手记下这一帧剑在世界里的位置（{@link #blade}）。
+     */
+    static void submit(PoseStack pose, SubmitNodeCollector out, int light, float progress, boolean appear, Object key, int id, float flare) {
+        if (!Dissolves.shadowPass()) {
+            Matrix4f m = pose.last().pose();
+            Vector3f hilt = m.transformPosition(new Vector3f(0, POMMEL, 0)), tip = m.transformPosition(new Vector3f(0, TIP, 0));
+            Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+            BLADES.put(id, new Vec3[]{cam.add(hilt.x, hilt.y, hilt.z), cam.add(tip.x, tip.y, tip.z)});
+            if (BLADES.size() > 32) BLADES.keySet().removeIf(k -> k != id);
+        }
         LongswordRig rig = LongswordRig.get(CrimsonFlameLongswordItem.COMBAT_ID, false);
         if (rig == null) return;
         draws++;
@@ -45,7 +72,11 @@ public final class CrimsonOnBone {
             return;
         }
         rig.submit(sample, pose, out, light, null, false, true, false);
-        if (!Dissolves.shadowPass()) rig.submitGlow(sample, pose, out, false, .4f, 0xFFFFFF);
+        if (!Dissolves.shadowPass()) {
+            float f = Math.clamp(flare, 0, 1);
+            int rgb = f <= 0 ? 0xFFFFFF : dev.logos.client.VfxParts.lerpColor(0xFFFFFF, FLARE_COLOR, f);
+            rig.submitGlow(sample, pose, out, false, GLOW + (FLARE_GLOW - GLOW) * f, rgb);
+        }
     }
 
     /**
