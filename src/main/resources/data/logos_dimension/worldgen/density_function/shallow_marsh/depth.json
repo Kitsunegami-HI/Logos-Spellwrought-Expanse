@@ -19,8 +19,8 @@
       "type": "minecraft:y_clamped_gradient",
       "from_y": -64,
       "to_y": 320,
-      "from_value": 1.960938,
-      "to_value": -4.039062
+      "from_value": 1.773438,
+      "to_value": -4.226562
     },
     "argument2": "logos_dimension:shallow_marsh/region"
   }

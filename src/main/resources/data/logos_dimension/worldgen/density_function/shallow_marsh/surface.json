@@ -19,10 +19,10 @@
       "type": "minecraft:mul",
       "argument1": {
         "type": "minecraft:add",
-        "argument1": 61.5,
+        "argument1": 52,
         "argument2": {
           "type": "minecraft:mul",
-          "argument1": 2,
+          "argument1": 1.5,
           "argument2": {
             "type": "minecraft:noise",
             "noise": "minecraft:surface",

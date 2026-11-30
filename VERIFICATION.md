@@ -3282,3 +3282,11 @@ Complementary r5.9.3 会输出来自光影包的 `BIOME_SULFUR_CAVES` / `inSulfu
 | 数据校验 | `tools/shallow_marsh.py` 连跑两次结果一致；按 `FeatureOrderTest` 的规则离线检查维度内全部 39 个群系，特征顺序无环、没有特征跨阶段 |
 | 单元测试 / GameTest | 交给 PR 的 CI（`./gradlew test build`、`runGameTestServer`），以 CI 结果为准 |
 | 客户端 / 进游戏 | 未做：浅水深度、泥岛比例、群系面积占比（`cloudsea_biome_census`）还没有实测 |
+
+2026-11-30：按审查重定气候盒子与压平遮罩，预估地表压到 Y=52±1.5，群系深度零点移到地面以下 12 格。
+
+| 层级 | 结果 |
+| --- | --- |
+| 数据校验 | 生成脚本连跑两次结果一致；盒子离单值格点的最小距离、面积与被分走比例为离线估算（见 docs/SHALLOW_MARSH.md 第一节） |
+| 单元测试 / GameTest | 交给 PR 的 CI，以 CI 结果为准 |
+| 客户端 / 进游戏 | 未做：本轮改动后的实际面积、碎片数、水深没有实测 |

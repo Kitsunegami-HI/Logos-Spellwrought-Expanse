@@ -6,7 +6,7 @@
 本脚本在长风草原（tools/changfeng_plains.py）之后运行，反复运行不会叠加修改：
 - 写群系文件 worldgen/biome/cloudsea_shallow_marsh.json；
 - 在维度和测试预设里加一个气候盒子；
-- 用原版密度函数把盒子里的地面压到海平面下一格左右，再由原版含水层灌上海平面的水；
+- 用原版密度函数把泽原的地面压到海平面下一格左右，预估地表压到 55 以下，由原版含水层灌上海平面的水；
 - 在地表规则里给它铺草皮（露出水面）与泥巴（水下）。
 """
 from pathlib import Path
@@ -16,20 +16,39 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'src/main/resources/data/logos_dimension/worldgen'
 BIOME = 'logos_dimension:cloudsea_shallow_marsh'
 NAMESPACE = 'logos_dimension:shallow_marsh/'
-# 气候区间。温度、湿度、侵蚀取自设计图的窄带（温度 0–0.5、湿度 0.7 以上、侵蚀 -0.7 以下，
-# 到噪声尽头的一侧照现有盒子写到 ±1.2）。湿度和长风草原（≤ 0.2）隔 0.5，侵蚀和玫瑰沙丘（≥ 0.45）不相交。
-# 设计图没给大陆度：只取近岸到中等内陆，避开海洋（-0.6）和内陆大山（0.75）那两档格点。
+# 气候区间。设计图写的是「湿 0.7 以上 + 侵蚀 -0.7 以下」，但这个维度里湿度 ≥ 0.7 只占约 0.1%、侵蚀 ≤ -0.7 约 1%，
+# 两者同时满足几乎为零。第一版盒子因此几乎取不到，泽原是靠奇异度取全范围、比单值格点更近，在盒子外面抢到的碎地。
+# 现在按 cloudsea_biome_census 导出的气候值离线重算后重定：
+# - 温度 0.25–0.5（设计图 0–0.5 之内）、湿度 0.42 以上（这个维度湿度 ≥ 0.45 约占 2.8%）、侵蚀 -0.34 – -0.19（低于 0 的一档）、
+#   大陆度 -0.09–0.11（近岸低地）；离每个单值格点至少 0.3。
+# - 奇异度只取 ±0.5、再加 offset 0.27：区间条目在其他轴上距离为 0，天然比格点「近」，不加限制就会在盒子外面大片抢地；
+#   offset 让泽原只在离所有格点都足够远的地方赢。
+# 普查里侵蚀 -0.25 一带离所有侵蚀格值（-0.65、0.15）都约 0.4，那里的格点本来就离得很远，泽原在盒子外面（湿度 0.1–0.3）也赢；
+# 这部分改由压平遮罩覆盖（见下），不再铺在原地形上。
 CLIMATE = {
-    'temperature': [0.0, 0.5],
-    'humidity': [0.7, 1.2],
-    'continentalness': [0.0, 0.5],
-    'erosion': [-1.2, -0.7],
-    'weirdness': [-1.2, 1.2],
+    'temperature': [0.25, 0.5],
+    'humidity': [0.42, 1.2],
+    'continentalness': [-0.09, 0.11],
+    'erosion': [-0.34, -0.19],
+    'weirdness': [-0.5, 0.5],
     'depth': 0,
-    'offset': 0,
+    'offset': 0.27,
 }
+# 压平遮罩按多噪声的实际胜负来算，而不是按盒子：格点是完整的直角网格，离最近格点的平方距离等于各轴离最近格值的平方和，
+# 离盒子的平方距离同样逐轴相加，所以「泽原比格点近」= 五个单轴函数之和 > offset²，每个单轴函数都能写成原版样条。
+# 和 0 的差在 ±MASK_SOFT 之内线性过渡，泽原边缘留一圈缓坡。这样泽原赢下的每一处遮罩都 ≥ 0.5。
+# 根须洞穴（深度 0.35 起）不再进遮罩：泽原的深度零点放到水底下面（DEPTH_ZERO），水面和水底的深度为负，根须洞穴赢不了。
+MASK_SOFT = .02
+AXIS_ROUTER = {'temperature': 'temperature', 'humidity': 'vegetation', 'continentalness': 'continents',
+               'erosion': 'erosion', 'weirdness': 'ridges'}
 # 地面的零点：海平面 63 时水面在 Y=62，地面多在 Y=61，起伏两格左右，露出泥岛，水深 1–3 格。
 SURFACE = 61.5
+# 群系深度的零点。放在地面以下 12 格：水底（约 Y=58–61）的深度约 -0.15，根须洞穴的距离约 0.5，泽原和各格点照常按气候比；
+# 深度零点在地面时，泽原离盒子稍远的地方，水底就被根须洞穴占去（普查样地水底大半是根须洞穴）。
+DEPTH_ZERO = SURFACE - 12
+# 预估地表（preliminary_surface_level）。原版含水层只在「预估地表 + 8」处的全局流体不是空气时才按海平面灌水，
+# 所以它要低于 55；原版的预估地表本来就比实际地面低一截，+8 是在补这段差。
+PRELIMINARY = 52
 
 
 def write(path, value):
@@ -106,22 +125,47 @@ def climate():
         write(path, doc)
 
 
+def lattice():
+    """气候表里单值格点在每个轴上的取值（长风等区间条目不算）。"""
+    doc = json.loads((DATA.parent / 'dimension/cloudsea.json').read_text(encoding='utf-8'))
+    values = {axis: set() for axis in AXIS_ROUTER}
+    for entry in doc['generator']['biome_source']['biomes']:
+        p = entry['parameters']
+        if entry['biome'] != BIOME and not any(isinstance(p[axis], list) for axis in AXIS_ROUTER):
+            for axis in AXIS_ROUTER:
+                values[axis].add(p[axis])
+    return {axis: sorted(v) for axis, v in values.items()}
+
+
+def advantage(router):
+    """各轴「离最近格值的平方 − 离盒子的平方」之和；大于 offset² 处泽原比所有格点都近。"""
+    total = None
+    for axis, values in lattice().items():
+        low, high = CLIMATE[axis]
+        def f(x):
+            near = min(abs(x - v) for v in values)
+            out = max(0, low - x, x - high)
+            return near * near - out * out
+        def slope(x, h=1e-4):
+            return (f(x + h) - f(x - h)) / (2 * h)
+        # 折点（相邻格值的中点、盒子边）加密集采样；导数取数值导数，样条在两点之间几乎就是原来的二次曲线。
+        xs = {round(-1.5 + i * .025, 4) for i in range(121)} | {low, high} | {
+            round((a + b) / 2, 4) for a, b in zip(values, values[1:])}
+        xs = sorted(x for x in xs if -1.5 <= x <= 1.5)
+        spline = {'type': 'minecraft:spline', 'spline': {'coordinate': router[AXIS_ROUTER[axis]], 'points': [
+            {'location': x, 'value': round(f(x), 6), 'derivative': round(slope(x), 6)} for x in xs]}}
+        total = spline if total is None else add(total, spline)
+    return total
+
+
 def terrain(router):
     functions = DATA / 'density_function/shallow_marsh'
     if router['final_density'] != NAMESPACE + 'terrain':
         write(functions / 'original.json', add(router['final_density'], 0))
         write(functions / 'original_depth.json', add(router['depth'], 0))
         write(functions / 'original_surface.json', add(router['preliminary_surface_level'], 0))
-    # 遮罩一半在盒子外、一半在盒子里：邻近群系只在贴边处略微下沉，泽原边缘保留一圈缓坡。
-    t0, t1 = CLIMATE['temperature']
-    c0, c1 = CLIMATE['continentalness']
-    mask = ramp('minecraft:overworld/erosion', [(-1.2, 1), (-.78, 1), (-.62, 0)])
-    for coordinate, points in [
-        (router['temperature'], [(t0 - .08, 0), (t0 + .08, 1), (t1 - .08, 1), (t1 + .08, 0)]),
-        (router['vegetation'], [(.62, 0), (.78, 1), (1.2, 1)]),
-        ('minecraft:overworld/continents', [(c0 - .08, 0), (c0 + .08, 1), (c1 - .08, 1), (c1 + .08, 0)]),
-    ]:
-        mask = mul(mask, ramp(coordinate, points))
+    margin = add(-CLIMATE['offset'] ** 2, advantage(router))
+    mask = {'type': 'minecraft:clamp', 'min': 0, 'max': 1, 'input': add(.5, mul(1 / (2 * MASK_SOFT), margin))}
     write(functions / 'region.json', {'type': 'minecraft:cache_2d', 'argument': mask})
     # 密度每格变化 0.05，噪声 ±0.1 对应地面 ±2 格，尺度约 20 格一块泥岛。
     target = add({'type': 'minecraft:y_clamped_gradient', 'from_y': SURFACE - 14, 'to_y': SURFACE + 14,
@@ -130,13 +174,13 @@ def terrain(router):
     # 地下 Y=36 以下沿用原地形和洞穴，36–52 之间过渡。
     above_caves = {'type': 'minecraft:y_clamped_gradient', 'from_y': 36, 'to_y': 52, 'from_value': 0, 'to_value': 1}
     write(functions / 'terrain.json', mix(NAMESPACE + 'original', target, mul(NAMESPACE + 'region', above_caves)))
-    # 原版深度在地表处为 0：-64 → 320 线性下降 6，零点放在新地面上。
-    top = 2.15625 - (74 - SURFACE) * 6 / 384
+    # 原版深度在地表处为 0：-64 → 320 线性下降 6；零点放在 DEPTH_ZERO（地面以下 12 格）。
+    top = 2.15625 - (74 - DEPTH_ZERO) * 6 / 384
     depth = {'type': 'minecraft:y_clamped_gradient', 'from_y': -64, 'to_y': 320,
              'from_value': round(top, 6), 'to_value': round(top - 6, 6)}
     write(functions / 'depth.json', mix(NAMESPACE + 'original_depth', depth, NAMESPACE + 'region'))
-    # 预估地表压到海平面以下，含水层就用全局水位（海平面）灌满洼地。
-    surface = add(SURFACE, mul(2, {'type': 'minecraft:noise', 'noise': 'minecraft:surface', 'xz_scale': .05, 'y_scale': 0}))
+    # 预估地表压到 55 以下，含水层就用全局水位（海平面）灌满洼地。
+    surface = add(PRELIMINARY, mul(1.5, {'type': 'minecraft:noise', 'noise': 'minecraft:surface', 'xz_scale': .05, 'y_scale': 0}))
     write(functions / 'surface.json', {'type': 'minecraft:cache_2d', 'argument': mix(NAMESPACE + 'original_surface', surface, NAMESPACE + 'region')})
     router['final_density'] = NAMESPACE + 'terrain'
     router['depth'] = NAMESPACE + 'depth'
