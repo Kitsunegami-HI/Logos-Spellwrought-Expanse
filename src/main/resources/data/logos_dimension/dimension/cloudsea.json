@@ -18034,6 +18034,33 @@
           }
         },
         {
+          "biome": "logos_dimension:cloudsea_shallow_marsh",
+          "parameters": {
+            "temperature": [
+              0.25,
+              0.5
+            ],
+            "humidity": [
+              0.5,
+              1.2
+            ],
+            "continentalness": [
+              -0.09,
+              0.11
+            ],
+            "erosion": [
+              -0.34,
+              -0.19
+            ],
+            "weirdness": [
+              -0.3,
+              0.3
+            ],
+            "depth": 0,
+            "offset": 0.27
+          }
+        },
+        {
           "biome": "logos_dimension:cloudsea_root_caves",
           "parameters": {
             "temperature": [
