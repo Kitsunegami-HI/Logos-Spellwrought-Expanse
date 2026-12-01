@@ -19,26 +19,32 @@ NAMESPACE = 'logos_dimension:shallow_marsh/'
 # 气候区间。设计图写的是「湿 0.7 以上 + 侵蚀 -0.7 以下」，但这个维度里湿度 ≥ 0.7 只占约 0.1%、侵蚀 ≤ -0.7 约 1%，
 # 两者同时满足几乎为零。第一版盒子因此几乎取不到，泽原是靠奇异度取全范围、比单值格点更近，在盒子外面抢到的碎地。
 # 现在按 cloudsea_biome_census 导出的气候值离线重算后重定：
-# - 温度 0.25–0.5（设计图 0–0.5 之内）、湿度 0.42 以上（这个维度湿度 ≥ 0.45 约占 2.8%）、侵蚀 -0.34 – -0.19（低于 0 的一档）、
+# - 温度 0.25–0.5（设计图 0–0.5 之内）、湿度 0.5 以上（这个维度最湿的一档）、侵蚀 -0.34 – -0.19（低于 0 的一档）、
 #   大陆度 -0.09–0.11（近岸低地）；离每个单值格点至少 0.3。
-# - 奇异度只取 ±0.5、再加 offset 0.27：区间条目在其他轴上距离为 0，天然比格点「近」，不加限制就会在盒子外面大片抢地；
+# - 奇异度只取 ±0.3、再加 offset 0.27：区间条目在其他轴上距离为 0，天然比格点「近」，不加限制就会在盒子外面大片抢地；
 #   offset 让泽原只在离所有格点都足够远的地方赢。
+# - 湿度 0.42 起、奇异度 ±0.5 时实测占地 1.3–1.5%，幽深阔叶林被分走 20–60%、山地松林 8–20%；收到现在的范围后
+#   离线估算（与实测普查逐点一致）占地 0.6–0.8%，被分走最多的是幽深阔叶林 7–10%、静水湖泊约 6%、精灵森林约 4%。
 # 普查里侵蚀 -0.25 一带离所有侵蚀格值（-0.65、0.15）都约 0.4，那里的格点本来就离得很远，泽原在盒子外面（湿度 0.1–0.3）也赢；
 # 这部分改由压平遮罩覆盖（见下），不再铺在原地形上。
 CLIMATE = {
     'temperature': [0.25, 0.5],
-    'humidity': [0.42, 1.2],
+    'humidity': [0.5, 1.2],
     'continentalness': [-0.09, 0.11],
     'erosion': [-0.34, -0.19],
-    'weirdness': [-0.5, 0.5],
+    'weirdness': [-0.3, 0.3],
     'depth': 0,
     'offset': 0.27,
 }
 # 压平遮罩按多噪声的实际胜负来算，而不是按盒子：格点是完整的直角网格，离最近格点的平方距离等于各轴离最近格值的平方和，
 # 离盒子的平方距离同样逐轴相加，所以「泽原比格点近」= 五个单轴函数之和 > offset²，每个单轴函数都能写成原版样条。
 # 和 0 的差在 ±MASK_SOFT 之内线性过渡，泽原边缘留一圈缓坡。这样泽原赢下的每一处遮罩都 ≥ 0.5。
+# 泽原里赢的余量中位数只有约 0.024：过渡取 ±0.02 时三四成的泽原只压平一半、地面露出水面，取 ±0.01 时约八成完全压平。
+# 长风草原、玫瑰沙丘、麦田平原是区间条目，不在格点里：泽原比某个区间近同样能逐轴相加
+# （各轴「离那个区间的平方 − 离泽原盒子的平方」之和 > offset²），每个区间各算一项，遮罩取所有项的最小值。
+# 只比格点时，泽原湿度偏低的那一侧实际是长风草原赢，遮罩却当成泽原，长风草原被压平淹进水里（普查约占全图 0.6%）。
 # 根须洞穴（深度 0.35 起）不再进遮罩：泽原的深度零点放到水底下面（DEPTH_ZERO），水面和水底的深度为负，根须洞穴赢不了。
-MASK_SOFT = .02
+MASK_SOFT = .01
 AXIS_ROUTER = {'temperature': 'temperature', 'humidity': 'vegetation', 'continentalness': 'continents',
                'erosion': 'erosion', 'weirdness': 'ridges'}
 # 地面的零点：海平面 63 时水面在 Y=62，地面多在 Y=61，起伏两格左右，露出泥岛，水深 1–3 格。
@@ -70,7 +76,9 @@ def ramp(coordinate, points):
 
 
 def mix(original, target, mask):
-    return add(mul(original, add(1, mul(-1, mask))), mul(target, mask))
+    """original·(1−mask) + target·mask。原版 mul 在第一个参数为 0 时不算第二个，所以权重放在前面：
+    泽原外（mask=0）不用算泽原的地形噪声，泽原里（mask=1）不用算原地形。"""
+    return add(mul(add(1, mul(-1, mask)), original), mul(mask, target))
 
 
 def biome():
@@ -125,37 +133,63 @@ def climate():
         write(path, doc)
 
 
-def lattice():
-    """气候表里单值格点在每个轴上的取值（长风等区间条目不算）。"""
+def competitors():
+    """气候表里的其他条目：单值格点在每个轴上的取值，和长风草原等区间条目各轴的区间（根须洞穴按深度分，不算）。"""
     doc = json.loads((DATA.parent / 'dimension/cloudsea.json').read_text(encoding='utf-8'))
     values = {axis: set() for axis in AXIS_ROUTER}
+    boxes = []
     for entry in doc['generator']['biome_source']['biomes']:
         p = entry['parameters']
-        if entry['biome'] != BIOME and not any(isinstance(p[axis], list) for axis in AXIS_ROUTER):
+        if entry['biome'] == BIOME or p.get('depth', 0) != 0:
+            continue
+        if any(isinstance(p[axis], list) for axis in AXIS_ROUTER):
+            boxes.append({axis: p[axis] if isinstance(p[axis], list) else [p[axis], p[axis]] for axis in AXIS_ROUTER})
+        else:
             for axis in AXIS_ROUTER:
                 values[axis].add(p[axis])
-    return {axis: sorted(v) for axis, v in values.items()}
+    return {axis: sorted(v) for axis, v in values.items()}, boxes
 
 
-def advantage(router):
-    """各轴「离最近格值的平方 − 离盒子的平方」之和；大于 offset² 处泽原比所有格点都近。"""
+def gap(x, low, high):
+    return max(0, low - x, x - high)
+
+
+def summed(router, terms):
+    """把每个轴的单轴函数写成原版样条再相加；terms[axis] = (函数, 额外折点)。"""
     total = None
-    for axis, values in lattice().items():
-        low, high = CLIMATE[axis]
-        def f(x):
-            near = min(abs(x - v) for v in values)
-            out = max(0, low - x, x - high)
-            return near * near - out * out
-        def slope(x, h=1e-4):
+    for axis, (f, kinks) in terms.items():
+        def slope(x, f=f, h=1e-5):
             return (f(x + h) - f(x - h)) / (2 * h)
-        # 折点（相邻格值的中点、盒子边）加密集采样；导数取数值导数，样条在两点之间几乎就是原来的二次曲线。
-        xs = {round(-1.5 + i * .025, 4) for i in range(121)} | {low, high} | {
-            round((a + b) / 2, 4) for a, b in zip(values, values[1:])}
-        xs = sorted(x for x in xs if -1.5 <= x <= 1.5)
+        # 单轴函数在折点（相邻格值的中点、区间边）之间是二次曲线，三次样条只要两端的值和导数对，就和它完全一样；
+        # 折点两侧各放一个点、各取那一侧的导数，样条就是原函数（只差折点两侧 1e-4 的一小段）。
+        kinks = sorted({round(k, 4) for k in kinks if -1.5 < k < 1.5})
+        xs = sorted({-1.5, 1.5} | {round(k + s * 1e-4, 6) for k in kinks for s in (-1, 1)})
         spline = {'type': 'minecraft:spline', 'spline': {'coordinate': router[AXIS_ROUTER[axis]], 'points': [
             {'location': x, 'value': round(f(x), 6), 'derivative': round(slope(x), 6)} for x in xs]}}
         total = spline if total is None else add(total, spline)
     return total
+
+
+def advantages(router):
+    """泽原比每一类对手近多少：先是全部格点（各轴「离最近格值的平方 − 离盒子的平方」之和），
+    再是每个区间条目（各轴「离那个区间的平方 − 离盒子的平方」之和）。每一项大于 offset² 处泽原才赢。"""
+    values, boxes = competitors()
+    terms = {}
+    for axis, grid in values.items():
+        low, high = CLIMATE[axis]
+        terms[axis] = (lambda x, grid=grid, low=low, high=high:
+                       min(abs(x - v) for v in grid) ** 2 - gap(x, low, high) ** 2,
+                       [low, high] + [(a + b) / 2 for a, b in zip(grid, grid[1:])])
+    result = [summed(router, terms)]
+    for box in boxes:
+        terms = {}
+        for axis in AXIS_ROUTER:
+            low, high = CLIMATE[axis]
+            b0, b1 = box[axis]
+            terms[axis] = (lambda x, low=low, high=high, b0=b0, b1=b1: gap(x, b0, b1) ** 2 - gap(x, low, high) ** 2,
+                           [low, high, b0, b1])
+        result.append(summed(router, terms))
+    return result
 
 
 def terrain(router):
@@ -164,8 +198,11 @@ def terrain(router):
         write(functions / 'original.json', add(router['final_density'], 0))
         write(functions / 'original_depth.json', add(router['depth'], 0))
         write(functions / 'original_surface.json', add(router['preliminary_surface_level'], 0))
-    margin = add(-CLIMATE['offset'] ** 2, advantage(router))
-    mask = {'type': 'minecraft:clamp', 'min': 0, 'max': 1, 'input': add(.5, mul(1 / (2 * MASK_SOFT), margin))}
+    mask = None
+    for advantage in advantages(router):
+        margin = add(-CLIMATE['offset'] ** 2, advantage)
+        term = {'type': 'minecraft:clamp', 'min': 0, 'max': 1, 'input': add(.5, mul(1 / (2 * MASK_SOFT), margin))}
+        mask = term if mask is None else {'type': 'minecraft:min', 'argument1': mask, 'argument2': term}
     write(functions / 'region.json', {'type': 'minecraft:cache_2d', 'argument': mask})
     # 密度每格变化 0.05，噪声 ±0.1 对应地面 ±2 格，尺度约 20 格一块泥岛。
     target = add({'type': 'minecraft:y_clamped_gradient', 'from_y': SURFACE - 14, 'to_y': SURFACE + 14,
@@ -208,15 +245,18 @@ def surface_rule(settings):
     rules = settings['surface_rule']['sequence']
     rules[:] = [r for r in rules if not (r.get('if_true', {}).get('type') == 'minecraft:biome'
                                          and r['if_true']['biome_is'] == [BIOME])]
+    # 和原版沼泽一样只管预估地表以上（预估地表 + 地表厚度 − 8，约 Y=47–50，比泽原地面低十格左右），
+    # 下面洞穴的地面不铺草皮和泥巴。
     rule = {'type': 'minecraft:condition', 'if_true': {'type': 'minecraft:biome', 'biome_is': [BIOME]},
-            'then_run': {'type': 'minecraft:sequence', 'sequence': [
+            'then_run': {'type': 'minecraft:condition', 'if_true': {'type': 'minecraft:above_preliminary_surface'},
+                         'then_run': {'type': 'minecraft:sequence', 'sequence': [
                 {'type': 'minecraft:condition', 'if_true': stone_depth(0), 'then_run': {'type': 'minecraft:sequence', 'sequence': [
                     {'type': 'minecraft:condition', 'if_true': above_water(), 'then_run': block('minecraft:grass_block', snowy='false')},
                     block('minecraft:mud')]}},
                 {'type': 'minecraft:condition', 'if_true': stone_depth(3), 'then_run': {'type': 'minecraft:sequence', 'sequence': [
                     {'type': 'minecraft:condition', 'if_true': above_water(), 'then_run': block('minecraft:dirt')},
                     block('minecraft:mud')]}},
-            ]}}
+            ]}}}
     # 紧跟在麦田的群系规则之后（第一条是基岩）。
     rules.insert(2, rule)
 

@@ -2,8 +2,7 @@
   "type": "minecraft:add",
   "argument1": {
     "type": "minecraft:mul",
-    "argument1": "logos_dimension:shallow_marsh/original",
-    "argument2": {
+    "argument1": {
       "type": "minecraft:add",
       "argument1": 1,
       "argument2": {
@@ -21,11 +20,23 @@
           }
         }
       }
-    }
+    },
+    "argument2": "logos_dimension:shallow_marsh/original"
   },
   "argument2": {
     "type": "minecraft:mul",
     "argument1": {
+      "type": "minecraft:mul",
+      "argument1": "logos_dimension:shallow_marsh/region",
+      "argument2": {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": 36,
+        "to_y": 52,
+        "from_value": 0,
+        "to_value": 1
+      }
+    },
+    "argument2": {
       "type": "minecraft:add",
       "argument1": {
         "type": "minecraft:y_clamped_gradient",
@@ -43,17 +54,6 @@
           "xz_scale": 0.05,
           "y_scale": 0
         }
-      }
-    },
-    "argument2": {
-      "type": "minecraft:mul",
-      "argument1": "logos_dimension:shallow_marsh/region",
-      "argument2": {
-        "type": "minecraft:y_clamped_gradient",
-        "from_y": 36,
-        "to_y": 52,
-        "from_value": 0,
-        "to_value": 1
       }
     }
   }
