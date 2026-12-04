@@ -7,7 +7,8 @@
 本文件负责：噪声参数、三个群系文件（水色、雾、刷怪、特征接线）、维度与测试预设里的气候盒子。其余部分：
 - tools/mana_sea_terrain.py：压平遮罩、海底台阶与沙脊沟槽、涡流凹地、浮空礁岛、群系深度、预估地表、海床地表规则；
 - tools/mana_sea_features.py：海草海带、磷光珊瑚带、紫水晶簇、崖壁色脉、深海幽光；
-- tools/mana_sea_ruins.py：沉没符文石阵的三种 NBT、风化处理、模板池、结构、结构集与群系标签。
+- tools/mana_sea_ruins.py：沉没符文石阵的三种 NBT、风化处理、模板池、结构、结构集与群系标签；
+- tools/mana_sea_sky_lakes.py：魔力泡泡的贴图与模型，靛潮海天湖的三种 NBT、模板池、结构、结构集与群系标签。
 """
 import json
 import sys
@@ -19,6 +20,7 @@ from mana_sea_common import (DATA, NS, SHALLOWS, REACH, ABYSS, BIOMES, EROSION, 
 import mana_sea_features as features  # noqa: E402
 import mana_sea_terrain as terrain  # noqa: E402
 import mana_sea_ruins as ruins  # noqa: E402
+import mana_sea_sky_lakes as sky_lakes  # noqa: E402
 
 
 def noises():
@@ -91,6 +93,7 @@ def main():
     terrain.write_all(settings)
     write(path, settings)
     ruins.write_all()
+    sky_lakes.write_all()
 
 
 if __name__ == '__main__':
