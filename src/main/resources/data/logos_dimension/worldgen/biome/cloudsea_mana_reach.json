@@ -1,0 +1,65 @@
+{
+  "attributes": {
+    "minecraft:visual/water_fog_color": "#1d2a7a",
+    "minecraft:visual/water_fog_end_distance": {
+      "argument": 0.8,
+      "modifier": "multiply"
+    }
+  },
+  "has_precipitation": true,
+  "temperature": 0.5,
+  "downfall": 0.5,
+  "effects": {
+    "water_color": "#3b4fd8"
+  },
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground",
+    "minecraft:canyon"
+  ],
+  "spawners": {
+    "water_creature": [
+      {
+        "type": "minecraft:dolphin",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "minecraft:cod",
+        "weight": 6,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "minecraft:tropical_fish",
+        "weight": 6,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "logos_dimension:mana_sea_seagrass",
+      "logos_dimension:mana_sea_kelp",
+      "logos_dimension:mana_sea_phosphor_coral",
+      "logos_dimension:mana_sea_phosphor_pickles",
+      "logos_dimension:mana_sea_amethyst_bed",
+      "logos_dimension:mana_sea_island_amethyst"
+    ],
+    []
+  ]
+}

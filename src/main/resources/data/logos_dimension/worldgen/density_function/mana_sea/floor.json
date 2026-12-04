@@ -1,0 +1,130 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": "minecraft:overworld/continents",
+        "points": [
+          {
+            "location": -1.2,
+            "value": 20,
+            "derivative": 0
+          },
+          {
+            "location": -0.85,
+            "value": 24,
+            "derivative": 0
+          },
+          {
+            "location": -0.6,
+            "value": 36,
+            "derivative": 0
+          },
+          {
+            "location": -0.45,
+            "value": 46,
+            "derivative": 0
+          },
+          {
+            "location": -0.3,
+            "value": 54,
+            "derivative": 0
+          },
+          {
+            "location": -0.1,
+            "value": 58,
+            "derivative": 0
+          }
+        ]
+      }
+    },
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": 2.5,
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": 0.6,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": -2,
+            "argument2": {
+              "type": "minecraft:abs",
+              "argument": {
+                "type": "minecraft:shifted_noise",
+                "noise": "logos_dimension:mana_sea_ridges",
+                "xz_scale": 1.0,
+                "y_scale": 0,
+                "shift_x": {
+                  "type": "minecraft:mul",
+                  "argument1": 24,
+                  "argument2": {
+                    "type": "minecraft:noise",
+                    "noise": "logos_dimension:mana_sea_warp",
+                    "xz_scale": 1.0,
+                    "y_scale": 0.0
+                  }
+                },
+                "shift_y": 0.0,
+                "shift_z": {
+                  "type": "minecraft:mul",
+                  "argument1": 24,
+                  "argument2": {
+                    "type": "minecraft:shifted_noise",
+                    "noise": "logos_dimension:mana_sea_warp",
+                    "xz_scale": 1.0,
+                    "y_scale": 0,
+                    "shift_x": 37.0,
+                    "shift_y": 0.0,
+                    "shift_z": -53.0
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:spline",
+        "spline": {
+          "coordinate": {
+            "type": "minecraft:noise",
+            "noise": "logos_dimension:mana_sea_vortex",
+            "xz_scale": 1.0,
+            "y_scale": 0.0
+          },
+          "points": [
+            {
+              "location": -1,
+              "value": 0,
+              "derivative": 0
+            },
+            {
+              "location": 0.38,
+              "value": 0,
+              "derivative": 0
+            },
+            {
+              "location": 0.45,
+              "value": -6,
+              "derivative": 0
+            },
+            {
+              "location": 0.52,
+              "value": 0,
+              "derivative": 0
+            },
+            {
+              "location": 1,
+              "value": 0,
+              "derivative": 0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

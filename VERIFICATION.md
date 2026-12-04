@@ -3272,3 +3272,13 @@ Complementary r5.9.3 会输出来自光影包的 `BIOME_SULFUR_CAVES` / `inSulfu
 ```
 
 光影测试使用 `-PldTestSeedDir=/absolute/path/seed`；seed 放入所需 `mods/`、`shaderpacks/` 和 `config/iris.properties`。它只复制到每次清空的 `runs/uiTest` 开发目录，依赖和光影包不提交到源码仓库。
+
+## 魔潮海
+
+2026-12-04：新增三层魔法海洋（`cloudsea_mana_shallows`、`cloudsea_mana_reach`、`cloudsea_mana_abyss`）与沉没符文石阵，见 [docs/MANA_SEA.md](docs/MANA_SEA.md)。
+
+| 层级 | 结果 |
+| --- | --- |
+| 数据校验 | `tools/mana_sea.py` 连跑两次结果一致；气候盒子的面积与被分走比例为离线估算（docs/MANA_SEA.md 第五节） |
+| 单元测试 / 构建 / GameTest | 未在本地跑，交给 PR 的 CI，以 CI 结果为准 |
+| 客户端 / 进游戏 | 未做：海底高度、灌水、沙脊与涡流凹地的形状、礁岛的数量与高度、磷光带与幽光的密度、石阵分布、刷怪都没有实测 |
