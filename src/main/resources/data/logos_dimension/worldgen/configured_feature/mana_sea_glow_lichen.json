@@ -3,12 +3,11 @@
   "config": {
     "block": "minecraft:glow_lichen",
     "can_be_placed_on": [
-      "minecraft:gravel",
-      "minecraft:clay",
-      "minecraft:sand",
       "minecraft:dark_prismarine",
       "minecraft:prismarine",
       "minecraft:amethyst_block",
+      "minecraft:gravel",
+      "minecraft:clay",
       "minecraft:stone"
     ],
     "can_place_on_ceiling": false,

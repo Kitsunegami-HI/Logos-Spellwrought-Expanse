@@ -1,9 +1,9 @@
 {
-  "feature": "logos_dimension:mana_sea_sea_lantern",
+  "feature": "logos_dimension:mana_sea_glow_column",
   "placement": [
     {
       "type": "minecraft:rarity_filter",
-      "chance": 2
+      "chance": 3
     },
     {
       "type": "minecraft:in_square"

@@ -1,11 +1,11 @@
 {
-  "feature": "minecraft:warm_ocean_vegetation",
+  "feature": "minecraft:kelp",
   "placement": [
     {
       "type": "minecraft:noise_based_count",
-      "noise_factor": 160,
-      "noise_offset": 0.0,
-      "noise_to_count_ratio": 24
+      "noise_factor": 60,
+      "noise_offset": 0.3,
+      "noise_to_count_ratio": 140
     },
     {
       "type": "minecraft:in_square"

@@ -2,7 +2,7 @@
   "attributes": {
     "minecraft:visual/water_fog_color": "#140b2e",
     "minecraft:visual/water_fog_end_distance": {
-      "argument": 0.55,
+      "argument": 0.5,
       "modifier": "multiply"
     }
   },
@@ -43,14 +43,21 @@
     [],
     [],
     [],
-    [],
+    [
+      "logos_dimension:mana_sea_vein_dark_prismarine",
+      "logos_dimension:mana_sea_vein_amethyst"
+    ],
     [],
     [],
     [
       "logos_dimension:mana_sea_seagrass",
-      "logos_dimension:mana_sea_kelp_dense",
-      "logos_dimension:mana_sea_amethyst_bed",
-      "logos_dimension:mana_sea_sea_lantern",
+      "logos_dimension:mana_sea_kelp_forest",
+      "logos_dimension:mana_sea_crystal_bed",
+      "logos_dimension:mana_sea_crystal_wall_north",
+      "logos_dimension:mana_sea_crystal_wall_south",
+      "logos_dimension:mana_sea_crystal_wall_east",
+      "logos_dimension:mana_sea_crystal_wall_west",
+      "logos_dimension:mana_sea_glow_column",
       "logos_dimension:mana_sea_glowstone",
       "logos_dimension:mana_sea_glow_lichen"
     ],
