@@ -202,8 +202,11 @@ def underwater_surface_rule():
     def canon(r):
         return json.dumps(r, sort_keys=True)
 
+    # 重跑时原地替换，不挪位置：其他脚本（麦田、云峰、魔潮海等）把自己的群系规则插在它前面，
+    # 魔潮海的海床就靠排在它前面才不被铺成泥土和砾石；挪回第 1 位会把它们全盖掉。
+    at = next((i for i, r in enumerate(sequence) if canon(r) in (canon(rule), canon(OLD_RULE))), 1)
     sequence[:] = [r for r in sequence if canon(r) not in (canon(rule), canon(OLD_RULE))]
-    sequence.insert(1, rule)
+    sequence.insert(at, rule)
     write(path, data)
 
 
