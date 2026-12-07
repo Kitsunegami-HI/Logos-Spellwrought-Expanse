@@ -27,7 +27,7 @@ class FeatureOrderTest {
         "cloudsea_halo_spires","cloudsea_ivory_steps","cloudsea_jade_whirls","cloudsea_lantern_shelves",
         "cloudsea_lilac_steps","cloudsea_moon_birch","cloudsea_moon_folds","cloudsea_moss_vale",
         "cloudsea_opal_dunes","cloudsea_pale_spires","cloudsea_pearl_basins","cloudsea_reverse_gardens",
-        "cloudsea_root_caves","cloudsea_rose_dunes","cloudsea_silk_folds","cloudsea_star_ribbons",
+        "cloudsea_root_caves","cloudsea_rose_dunes","cloudsea_shallow_marsh","cloudsea_silk_folds","cloudsea_star_ribbons",
         "cloudsea_starflower_glade","cloudsea_sunlit_glade","cloudsea_tide_ribbons",
         "cloudsea_verdant_whirls","elven_forest","mercury","salt","sanctum","sulfur");
 

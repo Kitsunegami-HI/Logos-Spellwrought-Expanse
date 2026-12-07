@@ -3272,3 +3272,31 @@ Complementary r5.9.3 会输出来自光影包的 `BIOME_SULFUR_CAVES` / `inSulfu
 ```
 
 光影测试使用 `-PldTestSeedDir=/absolute/path/seed`；seed 放入所需 `mods/`、`shaderpacks/` 和 `config/iris.properties`。它只复制到每次清空的 `runs/uiTest` 开发目录，依赖和光影包不提交到源码仓库。
+
+## 浅水泽原
+
+2026-11-29：新增沼泽群系浅水泽原（`cloudsea_shallow_marsh`），见 [docs/SHALLOW_MARSH.md](docs/SHALLOW_MARSH.md)。
+
+| 层级 | 结果 |
+| --- | --- |
+| 数据校验 | `tools/shallow_marsh.py` 连跑两次结果一致；按 `FeatureOrderTest` 的规则离线检查维度内全部 39 个群系，特征顺序无环、没有特征跨阶段 |
+| 单元测试 / GameTest | 交给 PR 的 CI（`./gradlew test build`、`runGameTestServer`），以 CI 结果为准 |
+| 客户端 / 进游戏 | 未做：浅水深度、泥岛比例、群系面积占比（`cloudsea_biome_census`）还没有实测 |
+
+2026-11-30：按审查重定气候盒子与压平遮罩，预估地表压到 Y=52±1.5，群系深度零点移到地面以下 12 格。
+
+| 层级 | 结果 |
+| --- | --- |
+| 数据校验 | 生成脚本连跑两次结果一致；盒子离单值格点的最小距离、面积与被分走比例为离线估算（见 docs/SHALLOW_MARSH.md 第一节） |
+| 单元测试 / GameTest | 交给 PR 的 CI，以 CI 结果为准 |
+| 客户端 / 进游戏 | 未做：本轮改动后的实际面积、碎片数、水深没有实测 |
+
+2026-12-01：维护者接手修完审查意见：盒子收到湿度 ≥ 0.5、奇异度 ±0.3；压平遮罩加上长风草原、玫瑰沙丘、麦田平原三个区间条目，过渡收到 ±0.01；混合时权重放在 `mul` 的第一个参数；地表规则包进 `above_preliminary_surface`。
+
+| 层级 | 结果 |
+| --- | --- |
+| 数据校验 | `tools/shallow_marsh.py` 连跑两次结果一致；遮罩样条与精确函数最大误差 3×10⁻⁵；用普查气候值逐点比，泽原赢下的点遮罩全部 ≥ 0.5，其他群系没有一点 ≥ 0.5（第二版有约 0.6% 的长风草原被压平） |
+| 单元测试 | `ShallowMarshTest` 6 项、`NativeDataPolicyTest` 9 项、`FeatureOrderTest` 2 项、`PlainsOnFlatTerrainTest` 5 项通过 |
+| 客户端：`cloudsea_biome_census` | 8192 格每 16 格一点：泽原 0.58%，22 片（6 片单点），一半面积在 256 格见方以上的大片里；32768 格每 64 格一点：0.78%，213 片（64 片单点），69% 面积在大片里。按气候算被分走最多的是幽深阔叶林 7–10%、静水湖泊约 6%、精灵森林 1–4% |
+| 客户端：`shallow_marsh_natural` | ±4096 格内每 32 格按噪声算地面：359 个泽原点 79% 地面在海平面以下（Y=60 有 102 点、61 有 171 点、62 有 74 点）；最湿的一块 64×64 样地实际生成区块后 73% 是水面，水面全在 Y=62、水深 1 格，没有干坑，水底没有草方块，洞穴地面没有草皮和泥巴；截图是浅水、睡莲和沼泽橡树 |
+| 光影包 | 未测（只改原版数据包，不涉及渲染） |
