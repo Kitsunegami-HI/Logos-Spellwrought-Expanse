@@ -69,7 +69,8 @@ public final class AddonTabs {
 
     /** 自然：远行大陆的地形石、各群系的地面、原木和树叶、花草蘑菇与水草。 */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> NATURE = tab("nature", DECORATIONS, "cloudsea_white_cherry_leaf", out -> {
-        ids(out, "cloudsea_porcelain", "cloudsea_mantle", "cloudsea_demonstone");
+        ids(out, "cloudsea_porcelain", "cloudsea_mantle", "cloudsea_demonstone", "magic_ice",
+                "glacial_ice", "stratified_ice", "deep_glacial_ice", "glacial_till");
         for (var b : CloudseaBiome.values()) out.accept(CloudseaBlocks.GROUND.get(b).get());
         ids(out, "cloudsea_stem");
         for (var b : CloudseaBiome.values()) out.accept(CloudseaBlocks.TRUNKS.get(b).get());

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": 72,
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": "logos_dimension:glacier/inland",
+        "argument2": 13
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:noise",
+          "noise": "logos_dimension:glacier_upland",
+          "xz_scale": 1,
+          "y_scale": 0
+        },
+        "argument2": 3
+      }
+    }
+  }
+}

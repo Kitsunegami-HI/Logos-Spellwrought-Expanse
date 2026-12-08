@@ -2370,5 +2370,17 @@
   "talk.logos_dimension.lacerta.skill.rise.desc": "致命的一下落下时不倒：单膝撑地、龙炎绕身，再站起来，回到 %s%% 生命，之后 %s 秒挨打少受 %s%%。每个游戏日一次。",
   "talk.logos_dimension.lacerta.skill.wrath.name": "触龙逆鳞",
   "talk.logos_dimension.lacerta.skill.wrath.icon": "怒",
-  "talk.logos_dimension.lacerta.skill.wrath.desc": "你的生命跌破 %s%% 时引爆真龙之怒：攻击 +%s%%、每一剑带火、先收拾伤你的那个，持续 %s 秒，之后歇一分钟。"
+  "talk.logos_dimension.lacerta.skill.wrath.desc": "你的生命跌破 %s%% 时引爆真龙之怒：攻击 +%s%%、每一剑带火、先收拾伤你的那个，持续 %s 秒，之后歇一分钟。",
+  "block.logos_dimension.magic_ice": "魔冰",
+  "block.logos_dimension.glacial_ice": "冰川冰",
+  "block.logos_dimension.stratified_ice": "气泡冰",
+  "block.logos_dimension.deep_glacial_ice": "澄蓝冰",
+  "block.logos_dimension.glacial_till": "冰碛岩",
+  "item.logos_dimension.magic_ice": "魔冰",
+  "item.logos_dimension.glacial_ice": "冰川冰",
+  "item.logos_dimension.stratified_ice": "气泡冰",
+  "item.logos_dimension.deep_glacial_ice": "澄蓝冰",
+  "item.logos_dimension.glacial_till": "冰碛岩",
+  "biome.logos_dimension.glacier_icefield": "极境冰原",
+  "biome.logos_dimension.glacier_coast": "破碎冰海"
 }

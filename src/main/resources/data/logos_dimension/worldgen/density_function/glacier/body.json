@@ -1,0 +1,229 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": 104,
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:noise",
+                  "noise": "logos_dimension:glacier_upland",
+                  "xz_scale": 1,
+                  "y_scale": 0
+                },
+                "argument2": 13
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:noise",
+                    "noise": "logos_dimension:glacier_snow",
+                    "xz_scale": 1,
+                    "y_scale": 0
+                  },
+                  "argument2": 1.5
+                },
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:mul",
+                    "argument1": {
+                      "type": "minecraft:mul",
+                      "argument1": {
+                        "type": "minecraft:clamp",
+                        "input": {
+                          "type": "minecraft:mul",
+                          "argument1": {
+                            "type": "minecraft:add",
+                            "argument1": {
+                              "type": "minecraft:abs",
+                              "argument": {
+                                "type": "minecraft:noise",
+                                "noise": "logos_dimension:glacier_flow",
+                                "xz_scale": 1,
+                                "y_scale": 0
+                              }
+                            },
+                            "argument2": -0.48
+                          },
+                          "argument2": 3.7037037037037033
+                        },
+                        "min": 0,
+                        "max": 1
+                      },
+                      "argument2": {
+                        "type": "minecraft:clamp",
+                        "input": {
+                          "type": "minecraft:mul",
+                          "argument1": {
+                            "type": "minecraft:add",
+                            "argument1": {
+                              "type": "minecraft:abs",
+                              "argument": {
+                                "type": "minecraft:noise",
+                                "noise": "logos_dimension:glacier_flow",
+                                "xz_scale": 1,
+                                "y_scale": 0
+                              }
+                            },
+                            "argument2": -0.48
+                          },
+                          "argument2": 3.7037037037037033
+                        },
+                        "min": 0,
+                        "max": 1
+                      }
+                    },
+                    "argument2": {
+                      "type": "minecraft:add",
+                      "argument1": 3,
+                      "argument2": {
+                        "type": "minecraft:mul",
+                        "argument1": {
+                          "type": "minecraft:clamp",
+                          "input": {
+                            "type": "minecraft:mul",
+                            "argument1": {
+                              "type": "minecraft:add",
+                              "argument1": {
+                                "type": "minecraft:abs",
+                                "argument": {
+                                  "type": "minecraft:noise",
+                                  "noise": "logos_dimension:glacier_flow",
+                                  "xz_scale": 1,
+                                  "y_scale": 0
+                                }
+                              },
+                              "argument2": -0.48
+                            },
+                            "argument2": 3.7037037037037033
+                          },
+                          "min": 0,
+                          "max": 1
+                        },
+                        "argument2": -2
+                      }
+                    }
+                  },
+                  "argument2": 38
+                }
+              }
+            }
+          },
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": 1,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": "logos_dimension:glacier/inland",
+              "argument2": -1
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": 108,
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:noise",
+                  "noise": "logos_dimension:glacier_upland",
+                  "xz_scale": 1,
+                  "y_scale": 0
+                },
+                "argument2": 22
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": {
+                  "type": "minecraft:mul",
+                  "argument1": "logos_dimension:glacier/ridge",
+                  "argument2": 78
+                },
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:noise",
+                    "noise": "logos_dimension:glacier_ice_grain",
+                    "xz_scale": 1,
+                    "y_scale": 0
+                  },
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": "logos_dimension:glacier/ridge",
+                    "argument2": 9
+                  }
+                }
+              }
+            }
+          },
+          "argument2": "logos_dimension:glacier/inland"
+        }
+      },
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": 1,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": "logos_dimension:glacier/coast",
+          "argument2": -1
+        }
+      }
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": 47,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": "logos_dimension:glacier/shelf",
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": 42,
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:noise",
+                  "noise": "logos_dimension:glacier_upland",
+                  "xz_scale": 1,
+                  "y_scale": 0
+                },
+                "argument2": 9
+              },
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:noise",
+                  "noise": "logos_dimension:glacier_flow",
+                  "xz_scale": 1,
+                  "y_scale": 0
+                },
+                "argument2": 4
+              }
+            }
+          }
+        }
+      },
+      "argument2": "logos_dimension:glacier/coast"
+    }
+  }
+}

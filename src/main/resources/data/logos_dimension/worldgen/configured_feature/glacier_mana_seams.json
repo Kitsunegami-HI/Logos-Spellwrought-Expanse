@@ -1,0 +1,54 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 9,
+    "discard_chance_on_air_exposure": 0,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:packed_ice"
+        },
+        "state": {
+          "Name": "logos_dimension:magic_ice"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:blue_ice"
+        },
+        "state": {
+          "Name": "logos_dimension:magic_ice"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "logos_dimension:glacial_ice"
+        },
+        "state": {
+          "Name": "logos_dimension:magic_ice"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "logos_dimension:stratified_ice"
+        },
+        "state": {
+          "Name": "logos_dimension:magic_ice"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "logos_dimension:deep_glacial_ice"
+        },
+        "state": {
+          "Name": "logos_dimension:magic_ice"
+        }
+      }
+    ]
+  }
+}
