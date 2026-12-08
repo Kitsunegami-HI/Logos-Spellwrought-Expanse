@@ -25,7 +25,7 @@ class FeatureOrderTest {
         "cloudsea_dawn_ribbons","cloudsea_demon_depths","cloudsea_dream_basins","cloudsea_echo_folds",
         "cloudsea_fernwood","cloudsea_fir_heart","cloudsea_frost_spires","cloudsea_glass_lagoons",
         "cloudsea_halo_spires","cloudsea_ivory_steps","cloudsea_jade_whirls","cloudsea_lantern_shelves",
-        "cloudsea_lilac_steps","cloudsea_moon_birch","cloudsea_moon_folds","cloudsea_moss_vale",
+        "cloudsea_lilac_steps","cloudsea_mana_abyss","cloudsea_mana_reach","cloudsea_mana_shallows","cloudsea_moon_birch","cloudsea_moon_folds","cloudsea_moss_vale",
         "cloudsea_opal_dunes","cloudsea_pale_spires","cloudsea_pearl_basins","cloudsea_reverse_gardens",
         "cloudsea_root_caves","cloudsea_rose_dunes","cloudsea_silk_folds","cloudsea_star_ribbons",
         "cloudsea_starflower_glade","cloudsea_sunlit_glade","cloudsea_tide_ribbons",

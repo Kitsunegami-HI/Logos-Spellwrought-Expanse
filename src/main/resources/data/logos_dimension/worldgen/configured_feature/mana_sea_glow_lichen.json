@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:multiface_growth",
+  "config": {
+    "block": "minecraft:glow_lichen",
+    "can_be_placed_on": [
+      "minecraft:dark_prismarine",
+      "minecraft:prismarine",
+      "minecraft:amethyst_block",
+      "minecraft:gravel",
+      "minecraft:clay",
+      "minecraft:stone"
+    ],
+    "can_place_on_ceiling": false,
+    "can_place_on_floor": true,
+    "can_place_on_wall": true,
+    "chance_of_spreading": 0.6,
+    "search_range": 8
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "attributes": {
+    "minecraft:visual/water_fog_color": "#1f8f9a",
+    "minecraft:visual/water_fog_end_distance": {
+      "argument": 1.0,
+      "modifier": "multiply"
+    }
+  },
+  "has_precipitation": true,
+  "temperature": 0.5,
+  "downfall": 0.5,
+  "effects": {
+    "water_color": "#3fd3c8"
+  },
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground",
+    "minecraft:canyon"
+  ],
+  "spawners": {
+    "water_ambient": [
+      {
+        "type": "minecraft:cod",
+        "weight": 10,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "minecraft:salmon",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "minecraft:tropical_fish",
+        "weight": 15,
+        "minCount": 4,
+        "maxCount": 8
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "logos_dimension:mana_sea_seagrass",
+      "logos_dimension:mana_sea_kelp",
+      "logos_dimension:mana_sea_ribbon_crown",
+      "logos_dimension:mana_sea_ribbon_coral",
+      "logos_dimension:mana_sea_ribbon_pickles"
+    ],
+    []
+  ]
+}
