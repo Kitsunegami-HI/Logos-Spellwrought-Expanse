@@ -27,11 +27,11 @@ CROPS = {
     "iron_pod_crop": ("logos:iron_seed", [("logos:iron_pod", 1)]),
     "gold_pod_crop": ("logos:gold_seed", [("logos:gold_pod", 1)]),
     "netherite_pod_crop": ("logos:netherite_seed", [("logos:netherite_pod", 1)]),
-    "candleflame_crop": ("logos:candleflame", [("logos:candleflame_stamen", 2)]),
-    "frostbell_crop": ("logos:frostbell", [("logos:frostbell_petal", 2)]),
-    "thunder_thistle_crop": ("logos:thunder_thistle", [("logos:thunder_thistle_down", 2)]),
-    "riftshade_crop": ("logos:riftshade", [("logos:riftshade_pollen", 2)]),
-    "redvein_root_crop": ("logos:redvein_root", [("logos:redvein_root", 2)]),
+    "candleflame_crop": ("logos:candleflame_seed", [("logos:candleflame_stamen", 2)]),
+    "frostbell_crop": ("logos:frostbell_seed", [("logos:frostbell_petal", 2)]),
+    "thunder_thistle_crop": ("logos:thunder_thistle_seed", [("logos:thunder_thistle_down", 2)]),
+    "riftshade_crop": ("logos:riftshade_seed", [("logos:riftshade_pollen", 2)]),
+    "redvein_root_crop": ("logos:redvein_root_seed", [("logos:redvein_root", 2)]),
 }
 
 

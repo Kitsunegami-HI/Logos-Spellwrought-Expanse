@@ -3,7 +3,10 @@ package dev.logos.dimension;
 import com.google.gson.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
 import java.util.*;
+import dev.logos.dimension.world.WildCrops;
+import net.neoforged.fml.ModList;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -60,6 +63,35 @@ class WildCropsDataTest {
             String text=feature.toString();
             assertTrue(text.contains(entry.getValue()),entry.getKey()+" 没有种下 "+entry.getValue());
             assertTrue(text.contains("\"age\":\"0\""),entry.getKey()+" 应该从 age=0 开始长");
+        }
+    }
+
+    /**
+     * 草皮上右键用的种子必须就是 Logos 培养罐配方（{@code logos:cultivation}）里同一种作物的种子：
+     * 写成别的物品（比如把烛焰花本身当种子）时，玩家手里的真种子种不下去，成熟后还田给的也不是能种的种子。
+     * 配方从测试环境加载的 Logos 模组文件里读，不抄一份。
+     */
+    @Test void seedsMatchLogosCultivationRecipes()throws Exception{
+        var logos=ModList.get().getModFileById("logos");
+        assertNotNull(logos,"测试环境里没有加载 Logos");
+        Path file=logos.getFile().getFilePath();
+        var plantToSeed=new HashMap<String,String>();
+        try(var jar=Files.isDirectory(file)?null:FileSystems.newFileSystem(file)){
+            Path dir=(jar==null?file:jar.getPath("/")).resolve("data/logos/recipe/cultivation");
+            try(var recipes=Files.list(dir)){
+                for(Path path:(Iterable<Path>)recipes::iterator){
+                    if(!path.getFileName().toString().endsWith(".json"))continue;
+                    var recipe=JsonParser.parseString(Files.readString(path,StandardCharsets.UTF_8)).getAsJsonObject();
+                    if(!"logos:cultivation".equals(recipe.get("type").getAsString())||!recipe.has("plant"))continue;
+                    plantToSeed.put(recipe.get("plant").getAsString(),recipe.get("seed").getAsString());
+                }
+            }
+        }
+        assertTrue(plantToSeed.size()>=CROPS.length,"Logos 的培养罐配方太少："+plantToSeed.keySet());
+        assertEquals(CROPS.length,WildCrops.seedToCrop().size(),"草皮种植接管的作物数和基底标签对不上");
+        for(var entry:WildCrops.seedToCrop().entrySet()){
+            String crop=entry.getValue().toString();
+            assertEquals(plantToSeed.get(crop),entry.getKey().toString(),crop+" 在草皮上用的种子和 Logos 培养罐配方不一致");
         }
     }
 }

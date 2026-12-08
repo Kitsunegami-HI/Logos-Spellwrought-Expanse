@@ -59,11 +59,11 @@ public final class WildCrops {
         Map.entry(id("logos:iron_seed"), id("logos:iron_pod_crop")),
         Map.entry(id("logos:gold_seed"), id("logos:gold_pod_crop")),
         Map.entry(id("logos:netherite_seed"), id("logos:netherite_pod_crop")),
-        Map.entry(id("logos:candleflame"), id("logos:candleflame_crop")),
-        Map.entry(id("logos:frostbell"), id("logos:frostbell_crop")),
-        Map.entry(id("logos:thunder_thistle"), id("logos:thunder_thistle_crop")),
-        Map.entry(id("logos:riftshade"), id("logos:riftshade_crop")),
-        Map.entry(id("logos:redvein_root"), id("logos:redvein_root_crop")));
+        Map.entry(id("logos:candleflame_seed"), id("logos:candleflame_crop")),
+        Map.entry(id("logos:frostbell_seed"), id("logos:frostbell_crop")),
+        Map.entry(id("logos:thunder_thistle_seed"), id("logos:thunder_thistle_crop")),
+        Map.entry(id("logos:riftshade_seed"), id("logos:riftshade_crop")),
+        Map.entry(id("logos:redvein_root_seed"), id("logos:redvein_root_crop")));
 
     private static final Set<Identifier> CROPS = Set.copyOf(SEED_TO_CROP.values());
 
@@ -175,5 +175,10 @@ public final class WildCrops {
     /** 供测试查询：某个作物是否被地面种植接管。 */
     public static boolean handles(Identifier blockId) {
         return CROPS.contains(blockId);
+    }
+
+    /** 供测试查询：种子 → 作物（只读），用来核对种子和 Logos 的 cultivation 配方一致。 */
+    public static Map<Identifier, Identifier> seedToCrop() {
+        return SEED_TO_CROP;
     }
 }
