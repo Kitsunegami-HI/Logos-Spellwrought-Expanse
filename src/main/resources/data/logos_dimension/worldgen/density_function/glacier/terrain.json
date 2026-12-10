@@ -1,0 +1,111 @@
+{
+  "type": "minecraft:range_choice",
+  "input": {
+    "type": "minecraft:mul",
+    "argument1": "logos_dimension:glacier/gate",
+    "argument2": {
+      "type": "minecraft:y_clamped_gradient",
+      "from_y": 38,
+      "to_y": 57,
+      "from_value": 0,
+      "to_value": 1
+    }
+  },
+  "min_inclusive": 1,
+  "max_exclusive": 2,
+  "when_in_range": {
+    "type": "minecraft:min",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": "logos_dimension:glacier/top",
+        "argument2": {
+          "type": "minecraft:y_clamped_gradient",
+          "from_y": -64,
+          "to_y": 320,
+          "from_value": 64,
+          "to_value": -320
+        }
+      },
+      "argument2": 0.075
+    },
+    "argument2": "logos_dimension:glacier/tunnel"
+  },
+  "when_out_of_range": {
+    "type": "minecraft:range_choice",
+    "input": {
+      "type": "minecraft:mul",
+      "argument1": "logos_dimension:glacier/gate",
+      "argument2": {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": 38,
+        "to_y": 57,
+        "from_value": 0,
+        "to_value": 1
+      }
+    },
+    "min_inclusive": 1e-06,
+    "max_exclusive": 2,
+    "when_in_range": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": "logos_dimension:glacier/original",
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": 1,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": "logos_dimension:glacier/gate",
+              "argument2": {
+                "type": "minecraft:y_clamped_gradient",
+                "from_y": 38,
+                "to_y": 57,
+                "from_value": 0,
+                "to_value": 1
+              }
+            },
+            "argument2": -1
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:min",
+          "argument1": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": "logos_dimension:glacier/top",
+              "argument2": {
+                "type": "minecraft:y_clamped_gradient",
+                "from_y": -64,
+                "to_y": 320,
+                "from_value": 64,
+                "to_value": -320
+              }
+            },
+            "argument2": 0.075
+          },
+          "argument2": "logos_dimension:glacier/tunnel"
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": "logos_dimension:glacier/gate",
+          "argument2": {
+            "type": "minecraft:y_clamped_gradient",
+            "from_y": 38,
+            "to_y": 57,
+            "from_value": 0,
+            "to_value": 1
+          }
+        }
+      }
+    },
+    "when_out_of_range": "logos_dimension:glacier/original"
+  }
+}
