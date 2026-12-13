@@ -35,7 +35,7 @@
           "type": "minecraft:multi_noise",
           "biomes": [
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -47,7 +47,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -59,7 +59,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -71,7 +71,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -83,7 +83,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -95,7 +95,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -107,7 +107,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -119,7 +119,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -131,7 +131,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -143,7 +143,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -155,7 +155,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -167,7 +167,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -179,7 +179,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -191,7 +191,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -203,7 +203,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -215,7 +215,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -227,7 +227,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -239,7 +239,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -251,7 +251,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -263,7 +263,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -275,7 +275,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -287,7 +287,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -299,7 +299,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -311,7 +311,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -323,7 +323,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -335,7 +335,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -347,7 +347,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -359,7 +359,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -371,7 +371,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -383,7 +383,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -395,7 +395,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -407,7 +407,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -419,7 +419,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_echo_folds",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -431,7 +431,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -443,7 +443,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -455,7 +455,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -467,7 +467,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -479,7 +479,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -491,7 +491,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -503,7 +503,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -515,7 +515,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -527,7 +527,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -539,7 +539,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -551,7 +551,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -563,7 +563,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -599,7 +599,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.8,
@@ -630,18 +630,6 @@
                 "continentalness": 0.75,
                 "erosion": -0.65,
                 "weirdness": 0.8,
-                "depth": 0,
-                "offset": 0
-              }
-            },
-            {
-              "biome": "logos_dimension:cloudsea_aurora_dunes",
-              "parameters": {
-                "temperature": -0.8,
-                "humidity": -0.8,
-                "continentalness": 0.75,
-                "erosion": 0.15,
-                "weirdness": -0.8,
                 "depth": 0,
                 "offset": 0
               }
@@ -653,6 +641,18 @@
                 "humidity": -0.8,
                 "continentalness": 0.75,
                 "erosion": 0.15,
+                "weirdness": -0.8,
+                "depth": 0,
+                "offset": 0
+              }
+            },
+            {
+              "biome": "logos_dimension:cloudsea_aurora_dunes",
+              "parameters": {
+                "temperature": -0.8,
+                "humidity": -0.8,
+                "continentalness": 0.75,
+                "erosion": 0.15,
                 "weirdness": -0.35,
                 "depth": 0,
                 "offset": 0
@@ -755,7 +755,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -767,7 +767,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -779,7 +779,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -791,7 +791,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -803,7 +803,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -815,7 +815,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -827,7 +827,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -839,7 +839,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -851,7 +851,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -863,7 +863,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -875,7 +875,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -887,7 +887,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -899,7 +899,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -911,7 +911,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -923,7 +923,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -935,7 +935,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -947,7 +947,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -959,7 +959,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -971,7 +971,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -983,7 +983,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -995,7 +995,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1007,7 +1007,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1019,7 +1019,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1031,7 +1031,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1043,7 +1043,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1055,7 +1055,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1067,7 +1067,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1079,7 +1079,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1091,7 +1091,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1103,7 +1103,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1115,7 +1115,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1127,7 +1127,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1139,7 +1139,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_echo_folds",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1151,7 +1151,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1163,7 +1163,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1175,7 +1175,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1187,7 +1187,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1199,7 +1199,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1211,7 +1211,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1223,7 +1223,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1235,7 +1235,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1247,7 +1247,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1259,7 +1259,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1271,7 +1271,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1283,7 +1283,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1319,7 +1319,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_lilac_steps",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": -0.4,
@@ -1475,7 +1475,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1487,7 +1487,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1499,7 +1499,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1511,7 +1511,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1523,7 +1523,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1535,7 +1535,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1547,7 +1547,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1559,7 +1559,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1571,7 +1571,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1583,7 +1583,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1595,7 +1595,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1607,7 +1607,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1619,7 +1619,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1631,7 +1631,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1643,7 +1643,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1655,7 +1655,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1667,7 +1667,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1679,7 +1679,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1691,7 +1691,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1703,7 +1703,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1715,7 +1715,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1727,7 +1727,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1739,7 +1739,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1751,7 +1751,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1763,7 +1763,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1775,7 +1775,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1787,7 +1787,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1799,7 +1799,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1811,7 +1811,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1823,7 +1823,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_opal_dunes",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1835,7 +1835,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1847,7 +1847,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1859,7 +1859,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_echo_folds",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1871,7 +1871,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1883,7 +1883,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1895,7 +1895,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1907,7 +1907,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1919,7 +1919,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1931,7 +1931,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1943,7 +1943,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1955,7 +1955,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1967,7 +1967,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1979,7 +1979,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -1991,7 +1991,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -2003,7 +2003,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -2039,7 +2039,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0,
@@ -2195,7 +2195,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2207,7 +2207,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2219,7 +2219,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2231,7 +2231,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2243,7 +2243,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2255,7 +2255,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2267,7 +2267,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2279,7 +2279,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2291,7 +2291,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2303,7 +2303,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2315,7 +2315,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2327,7 +2327,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2339,7 +2339,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2351,7 +2351,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2363,7 +2363,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2375,7 +2375,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2387,7 +2387,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2399,7 +2399,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2411,7 +2411,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2423,7 +2423,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2435,7 +2435,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2447,7 +2447,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2459,7 +2459,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2471,7 +2471,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2483,7 +2483,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2495,7 +2495,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2507,7 +2507,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2519,7 +2519,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2531,7 +2531,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2543,7 +2543,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2555,7 +2555,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2567,7 +2567,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2579,7 +2579,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_echo_folds",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2591,7 +2591,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2603,7 +2603,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2615,7 +2615,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2627,7 +2627,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2639,7 +2639,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2651,7 +2651,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2663,7 +2663,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2675,7 +2675,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_star_ribbons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2687,7 +2687,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2699,7 +2699,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2711,7 +2711,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2723,7 +2723,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_star_ribbons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2759,7 +2759,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.4,
@@ -2915,7 +2915,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -2927,7 +2927,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -2939,7 +2939,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -2951,7 +2951,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -2963,7 +2963,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -2975,7 +2975,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -2987,7 +2987,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -2999,7 +2999,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3011,7 +3011,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3023,7 +3023,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3035,7 +3035,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3047,7 +3047,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3059,7 +3059,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3071,7 +3071,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3083,7 +3083,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_pearl_basins",
+              "biome": "logos_dimension:glacier_coast",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3095,7 +3095,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3107,7 +3107,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3119,7 +3119,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3131,7 +3131,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3143,7 +3143,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3155,7 +3155,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3167,7 +3167,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3179,7 +3179,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3191,7 +3191,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3203,7 +3203,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3215,7 +3215,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3227,7 +3227,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3239,7 +3239,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3251,7 +3251,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3263,7 +3263,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_glass_lagoons",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3275,7 +3275,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3287,7 +3287,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3299,7 +3299,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_echo_folds",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3311,7 +3311,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3323,7 +3323,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3335,7 +3335,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3347,7 +3347,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3359,7 +3359,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3371,7 +3371,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3383,7 +3383,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3395,7 +3395,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3407,7 +3407,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3419,7 +3419,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3431,7 +3431,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3443,7 +3443,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:glacier_icefield",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,
@@ -3479,7 +3479,7 @@
               }
             },
             {
-              "biome": "logos_dimension:cloudsea_fir_heart",
+              "biome": "logos_dimension:cloudsea_frost_spires",
               "parameters": {
                 "temperature": -0.8,
                 "humidity": 0.8,

@@ -40,6 +40,12 @@ public final class DimensionBlocks {
             p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(.4f).sound(SoundType.GLASS).noOcclusion().noCollision()));
     public static final DeferredBlock<TransparentBlock> DISTILLATION_GLASS = item("distillation_glass", BLOCKS.registerBlock("distillation_glass", TransparentBlock::new,
             p -> p.mapColor(MapColor.NONE).strength(2f).sound(SoundType.GLASS).noOcclusion()));
+    /** 魔冰也沿用原版冰，只额外发出微光并使用动态贴图。 */
+    public static final DeferredBlock<dev.logos.dimension.block.GlacierIceBlock> MAGIC_ICE = glacialIce("magic_ice", true);
+    public static final DeferredBlock<dev.logos.dimension.block.GlacierIceBlock> GLACIAL_ICE = glacialIce("glacial_ice", false);
+    public static final DeferredBlock<dev.logos.dimension.block.GlacierIceBlock> STRATIFIED_ICE = glacialIce("stratified_ice", false);
+    public static final DeferredBlock<dev.logos.dimension.block.GlacierIceBlock> DEEP_GLACIAL_ICE = glacialIce("deep_glacial_ice", false);
+    public static final DeferredBlock<Block> GLACIAL_TILL = solid("glacial_till", MapColor.COLOR_GRAY, 1.6f, SoundType.STONE);
     public static final DeferredBlock<Block> AMBER_SEEDS = item("amber_seeds", BLOCKS.registerSimpleBlock("amber_seeds",
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(.3f).sound(SoundType.GRASS).noOcclusion().noCollision().lightLevel(s -> 3)));
     public static final DeferredBlock<AetherPlantBlock> STAR_BLOSSOM = item("star_blossom", BLOCKS.registerBlock("star_blossom", AetherPlantBlock::new,
@@ -58,6 +64,14 @@ public final class DimensionBlocks {
 
     private static DeferredBlock<Block> solid(String name, MapColor color, float strength, SoundType sound) {
         return item(name, BLOCKS.registerSimpleBlock(name, p -> p.mapColor(color).strength(strength).sound(sound)));
+    }
+    /** 参数对照 Blocks.ICE：摩擦、硬度、随机融化、音效、透明度、生成与红石规则相同。 */
+    private static DeferredBlock<dev.logos.dimension.block.GlacierIceBlock> glacialIce(String name, boolean glow) {
+        return item(name, BLOCKS.registerBlock(name, dev.logos.dimension.block.GlacierIceBlock::new,
+                p -> p.mapColor(MapColor.ICE).friction(.98f).randomTicks().strength(.5f).sound(SoundType.GLASS)
+                        .noOcclusion().lightLevel(s -> glow ? 2 : 0)
+                        .isValidSpawn((s, l, pos, type) -> type == net.minecraft.world.entity.EntityType.POLAR_BEAR)
+                        .isRedstoneConductor((s, l, pos) -> false)));
     }
     private static DeferredBlock<ReactiveMatterBlock> reactive(String name, MapColor color, SoundType sound) {
         return item(name, BLOCKS.registerBlock(name, ReactiveMatterBlock::new,

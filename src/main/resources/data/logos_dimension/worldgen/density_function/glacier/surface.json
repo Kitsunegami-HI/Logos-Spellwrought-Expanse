@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:range_choice",
+    "input": "logos_dimension:glacier/gate",
+    "min_inclusive": 1,
+    "max_exclusive": 2,
+    "when_in_range": "logos_dimension:glacier/body",
+    "when_out_of_range": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": "logos_dimension:glacier/original_surface",
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": 1,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": "logos_dimension:glacier/gate",
+            "argument2": -1
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": "logos_dimension:glacier/body",
+        "argument2": "logos_dimension:glacier/gate"
+      }
+    }
+  }
+}

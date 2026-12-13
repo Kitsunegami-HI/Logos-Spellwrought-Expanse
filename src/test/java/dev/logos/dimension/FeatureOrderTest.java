@@ -29,7 +29,7 @@ class FeatureOrderTest {
         "cloudsea_opal_dunes","cloudsea_pale_spires","cloudsea_pearl_basins","cloudsea_reverse_gardens",
         "cloudsea_root_caves","cloudsea_rose_dunes","cloudsea_silk_folds","cloudsea_star_ribbons",
         "cloudsea_starflower_glade","cloudsea_sunlit_glade","cloudsea_tide_ribbons",
-        "cloudsea_verdant_whirls","elven_forest","mercury","salt","sanctum","sulfur");
+        "cloudsea_verdant_whirls","elven_forest","mercury","salt","sanctum","sulfur","glacier_coast","glacier_icefield");
 
     private JsonObject json(String path)throws IOException{
         try(var input=getClass().getResourceAsStream("/data/logos_dimension/"+path+".json")){

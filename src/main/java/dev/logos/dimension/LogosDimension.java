@@ -85,6 +85,7 @@ public final class LogosDimension {
         DimensionBlocks.BLOCKS.register(bus); DimensionBlocks.ITEMS.register(bus);
         DimensionFluids.TYPES.register(bus); DimensionFluids.FLUIDS.register(bus);
         DimensionParticles.register(bus);
+        dev.logos.dimension.glacier.Glacier.register(bus);
         dev.logos.dimension.fox.FoxSanctuary.register(bus);
         dev.logos.dimension.cloudsea.AquaticFlora.register(bus);
         dev.logos.dimension.cloudsea.EmaItem.register(bus);
@@ -103,6 +104,7 @@ public final class LogosDimension {
         GENERATORS.register(bus); BIOME_SOURCES.register(bus); AddonTabs.register(bus);
         DimensionGameTests.register(bus);
         dev.logos.dimension.gametest.CloudseaGameTests.register(bus);
+        dev.logos.dimension.gametest.GlacierGameTests.register(bus);
         dev.logos.dimension.gametest.CreativeTabGameTests.register(bus);
         dev.logos.dimension.gametest.FoxfireGameTests.register(bus);
         dev.logos.dimension.gametest.DragonfireGameTests.register(bus);

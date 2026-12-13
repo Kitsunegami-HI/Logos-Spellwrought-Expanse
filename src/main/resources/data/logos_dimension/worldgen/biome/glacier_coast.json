@@ -1,0 +1,37 @@
+{
+  "has_precipitation": true,
+  "temperature": -0.35,
+  "downfall": 0.45,
+  "effects": {
+    "water_color": "#83bed5",
+    "grass_color": "#d5dad8",
+    "foliage_color": "#77918b"
+  },
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground",
+    "minecraft:canyon"
+  ],
+  "features": [
+    [],
+    [],
+    [
+      "minecraft:iceberg_packed",
+      "minecraft:iceberg_blue"
+    ],
+    [],
+    [
+      "minecraft:blue_ice"
+    ],
+    [],
+    [
+      "logos_dimension:glacier_mana_seams"
+    ],
+    [],
+    [],
+    [],
+    []
+  ],
+  "spawners": {},
+  "spawn_costs": {}
+}

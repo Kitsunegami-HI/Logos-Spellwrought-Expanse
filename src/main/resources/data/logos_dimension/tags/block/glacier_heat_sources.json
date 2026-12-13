@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:fire",
+    "minecraft:soul_fire",
+    "minecraft:lava",
+    "minecraft:magma_block",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:soul_torch",
+    "minecraft:soul_wall_torch",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:redstone_lamp",
+    "minecraft:jack_o_lantern",
+    "minecraft:glowstone",
+    "minecraft:shroomlight",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    "#minecraft:campfires",
+    "#minecraft:candles",
+    "#minecraft:candle_cakes"
+  ]
+}

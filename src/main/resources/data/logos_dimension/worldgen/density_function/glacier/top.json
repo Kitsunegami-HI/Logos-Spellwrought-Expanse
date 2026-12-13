@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": "logos_dimension:glacier/body",
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": "logos_dimension:glacier/cracks",
+          "argument2": "logos_dimension:glacier/cracks"
+        },
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": 19,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:noise",
+              "noise": "logos_dimension:glacier_flow",
+              "xz_scale": 1,
+              "y_scale": 0
+            },
+            "argument2": 6
+          }
+        }
+      },
+      "argument2": -1
+    }
+  }
+}

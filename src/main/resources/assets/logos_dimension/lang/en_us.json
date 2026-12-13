@@ -2370,5 +2370,17 @@
   "talk.logos_dimension.lacerta.skill.rise.desc": "When a killing blow lands she doesn't fall: she drops to one knee, dragonfire wraps around her, and she stands again with %s%% health; for the next %s s she takes %s%% less damage. Once per game day.",
   "talk.logos_dimension.lacerta.skill.wrath.name": "Reverse Scale",
   "talk.logos_dimension.lacerta.skill.wrath.icon": "!",
-  "talk.logos_dimension.lacerta.skill.wrath.desc": "When your health drops below %s%%, her true dragon's fury erupts: +%s%% attack, every swing burns, and she goes after whoever hurt you first, for %s s. Then she needs a minute."
+  "talk.logos_dimension.lacerta.skill.wrath.desc": "When your health drops below %s%%, her true dragon's fury erupts: +%s%% attack, every swing burns, and she goes after whoever hurt you first, for %s s. Then she needs a minute.",
+  "block.logos_dimension.magic_ice": "Mana Ice",
+  "block.logos_dimension.glacial_ice": "Glacial Ice",
+  "block.logos_dimension.stratified_ice": "Bubbled Ice",
+  "block.logos_dimension.deep_glacial_ice": "Clear Blue Ice",
+  "block.logos_dimension.glacial_till": "Glacial Till",
+  "item.logos_dimension.magic_ice": "Mana Ice",
+  "item.logos_dimension.glacial_ice": "Glacial Ice",
+  "item.logos_dimension.stratified_ice": "Bubbled Ice",
+  "item.logos_dimension.deep_glacial_ice": "Clear Blue Ice",
+  "item.logos_dimension.glacial_till": "Glacial Till",
+  "biome.logos_dimension.glacier_icefield": "Polar Icefield",
+  "biome.logos_dimension.glacier_coast": "Shattered Ice Coast"
 }

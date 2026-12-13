@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:mul",
+    "argument1": "logos_dimension:glacier/original_depth",
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": 1,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": "logos_dimension:glacier/gate",
+        "argument2": -1
+      }
+    }
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": "logos_dimension:glacier/body",
+        "argument2": {
+          "type": "minecraft:y_clamped_gradient",
+          "from_y": -64,
+          "to_y": 320,
+          "from_value": 64,
+          "to_value": -320
+        }
+      },
+      "argument2": 0.0026041666666666665
+    },
+    "argument2": "logos_dimension:glacier/gate"
+  }
+}

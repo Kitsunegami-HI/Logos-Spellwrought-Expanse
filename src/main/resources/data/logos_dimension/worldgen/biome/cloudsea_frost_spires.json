@@ -1,9 +1,9 @@
 {
   "has_precipitation": true,
-  "temperature": -0.15,
+  "temperature": -0.35,
   "downfall": 0.45,
   "effects": {
-    "water_color": "#567d91",
+    "water_color": "#83bed5",
     "grass_color": "#d5dad8",
     "foliage_color": "#77918b"
   },
@@ -14,12 +14,16 @@
   ],
   "features": [
     [],
+    [
+      "logos_dimension:glacier_melt_lake"
+    ],
     [],
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "logos_dimension:glacier_mana_seams"
+    ],
     [],
     [],
     [],
