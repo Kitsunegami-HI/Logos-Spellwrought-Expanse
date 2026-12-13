@@ -2,11 +2,11 @@
 
 开发分支的腐化女王现使用核心控制的三阶段战斗：每条生命 400、Logos 魔抗 75%，六种女王攻击与两种核心攻击，挣扎时斩断血管；每阶段结束有完整过渡，最终女王与核心共殒，镜头升空并大范围恢复森林。新增猩红枝藤血条。原有四格华服模型、墨绿权杖、首次入场和逐片拆核心净化保留。机制与复现见 [腐化女王核心战](docs/QUEEN_CORE_BATTLE.md)，群系定位和美术见 [腐败精灵森林](docs/BLIGHTED_ELVEN_FOREST.md)。
 
-**Logos: Spellwrought Expanse**，Logos 的独立维度附属 Mod，Mod ID：`logos_dimension`。当前开发版本 **0.11.0**，已公开正式安装包为 **0.10.0**。目标为 Minecraft **26.1.2**、NeoForge **26.1.2.112**、Java **25**，开发版需要 Logos **0.7.0** 或更新版本。
+**Logos: Spellwrought Expanse**，Logos 的独立维度附属 Mod，Mod ID：`logos_dimension`。当前源码构建版本为 **0.12.0**，最近公开发布的安装包为 **0.10.0**。
 
-**安装包：[下载 logos_dimension-0.10.0.jar](https://github.com/wushuowei1145/Logos-Spellwrought-Expanse/releases/download/v0.10.0/logos_dimension-0.10.0.jar)** · [正式发布页与校验文件](https://github.com/wushuowei1145/Logos-Spellwrought-Expanse/releases/tag/v0.10.0)。联机时服务端和客户端都需安装同版附属；停服替换旧版后重新启动。Code → Download ZIP 和发布页的 Source code 是源码，需要构建后才能安装。
+**正式安装包：[下载 logos_dimension-0.10.0.jar](https://github.com/Kitsunegami-HI/Logos-Spellwrought-Expanse/releases/download/v0.10.0/logos_dimension-0.10.0.jar)** · [发布说明与校验文件](https://github.com/Kitsunegami-HI/Logos-Spellwrought-Expanse/releases/tag/v0.10.0)。
 
-下载源码时请核对所选分支和 `gradle.properties` 中的 `mod_version`。GitHub 的 **Code → Download ZIP** 导出当前分支，不会自动包含其他分支上已合并的 PR；PR 只有合并到 `main` 后才会进入首页默认下载。源码 ZIP 需要构建，已打包 JAR 的版本以其 `META-INF/neoforge.mods.toml` 为准。
+**0.12.0 开发版**使用 Minecraft **26.1.2**、NeoForge **26.1.2.112** 和 Java **25**，需要 Logos 和星辰花乐团。源码版本以 [`gradle.properties`](gradle.properties) 的 `mod_version` 为准，CI 使用的前置提交记录在 [`build.yml`](.github/workflows/build.yml)。Code → Download ZIP 导出当前所选分支的源码，需要构建后才可安装。联机时服务端和客户端应使用相同版本的附属与前置。
 
 0.11.0 在精灵森林加入随树种变化的树屋、可上下攀爬的悬挂绳梯，巨木平均约 3.5 棵一间屋；世界树加五层回廊与三格宽旋转楼梯，中央留贯通光井。树上和林间添加固定光源，近景噪声光点共享六秒柔和呼吸周期，详见 [精灵森林](docs/ELVEN_FOREST.md)。新增素材与结构预览全部由代码绘制，没有修改 Logos 本体版本或前置配置。
 
@@ -120,7 +120,7 @@
 
 ## 安装与进出
 
-将本附属与 Logos 及其依赖、[星辰花乐团（Starbloom Orchestra）](https://github.com/MagicFoxDemon/StarbloomOrchestra)一起放入 `mods`，本包不内嵌主模组或第三方 JAR。
+安装 **0.12.0 开发版**时，将本附属与 Logos 及其依赖、[星辰花乐团（Starbloom Orchestra）](https://github.com/MagicFoxDemon/StarbloomOrchestra)一起放入 `mods`。安装 **0.10.0 正式版**时，按该版本的发布说明选择前置。
 
 乐器（钢琴、竖琴、管风琴、弦乐、木管铜管、打击乐、打孔纸带、MIDI、乐团与指挥）从 0.12.0 起拆成独立的模组星辰花乐团，附属依赖它，附属里的精灵、神狐、灵猫可以坐上它的琴凳、站上它的工位演奏。老存档里的乐器读档时自动换成星辰花乐团的，放下的乐器、手里的纸带和指挥棒都在；乐器的客户端设置（MIDI 键盘、音量上限）要在 `starbloom_orchestra-client.toml` 里重新设一次，录音的「音乐厅音源」资源包换成星辰花乐团发布的那个。见 [乐器](docs/INSTRUMENTS.md)。
 
