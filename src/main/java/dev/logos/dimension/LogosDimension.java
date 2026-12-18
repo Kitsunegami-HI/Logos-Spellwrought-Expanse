@@ -125,6 +125,7 @@ public final class LogosDimension {
         dev.logos.dimension.gametest.FallenLogGameTests.register(bus);
         dev.logos.dimension.gametest.MushroomGameTests.register(bus);
         dev.logos.dimension.gametest.TurfGameTests.register(bus);
+        dev.logos.dimension.gametest.WildCropsGameTests.register(bus);
         dev.logos.dimension.gametest.YoungGrassGameTests.register(bus);
         dev.logos.dimension.gametest.NaturesForceGameTests.register(bus);
         dev.logos.dimension.gametest.ElfSpearGameTests.register(bus);
