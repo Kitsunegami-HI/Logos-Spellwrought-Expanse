@@ -4,6 +4,7 @@ import dev.logos.dimension.block.AetherPlantBlock;
 import dev.logos.dimension.block.AlchemicalCauldronBlock;
 import dev.logos.dimension.block.ReactiveMatterBlock;
 import dev.logos.dimension.block.VortexBlock;
+import dev.logos.dimension.cloudsea.ManaBubbleBlock;
 import dev.logos.dimension.instance.BoundCauldronItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -49,12 +51,11 @@ public final class DimensionBlocks {
     public static final DeferredBlock<VortexBlock> VORTEX = item("vortex", BLOCKS.registerBlock("vortex", VortexBlock::new,
             p -> p.mapColor(MapColor.GOLD).strength(2f).sound(SoundType.AMETHYST).noOcclusion().lightLevel(s -> 8)));
     /** 魔力泡泡：靛潮海天湖的湖壁。没有碰撞、里面是水、一碰就破、流体冲不掉，规则见 docs/MANA_SEA.md 第十一节。 */
-    public static final DeferredBlock<dev.logos.dimension.cloudsea.ManaBubbleBlock> MANA_BUBBLE = item("mana_bubble",
-            BLOCKS.registerBlock("mana_bubble", dev.logos.dimension.cloudsea.ManaBubbleBlock::new,
+    public static final DeferredBlock<ManaBubbleBlock> MANA_BUBBLE = item("mana_bubble",
+            BLOCKS.registerBlock("mana_bubble", ManaBubbleBlock::new,
             p -> p.mapColor(MapColor.WATER).instabreak().noLootTable().noOcclusion().replaceable().forceSolidOn()
                     .isSuffocating((s, l, pos) -> false).isViewBlocking((s, l, pos) -> false).isRedstoneConductor((s, l, pos) -> false)
-                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
-                    .sound(dev.logos.dimension.cloudsea.ManaBubbleBlock.SOUND)));
+                    .pushReaction(PushReaction.DESTROY).sound(ManaBubbleBlock.SOUND)));
     public static final DeferredBlock<AlchemicalCauldronBlock> ALCHEMICAL_CAULDRON = BLOCKS.registerBlock("alchemical_cauldron", AlchemicalCauldronBlock::new,
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(3f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 10));
     static {

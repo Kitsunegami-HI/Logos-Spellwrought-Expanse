@@ -118,21 +118,25 @@ def crystal_features():
     simple('mana_sea_crystal_bed', crystals('up', True))
     for facing in OPPOSITE:
         simple(f'mana_sea_crystal_wall_{facing}', crystals(facing, True))
-    # 倒挂：从海面上方往上找礁岛底面（向下的实心面），在它下面一格挂晶簇。每区块 48 次，没有岛的地方找不到就作罢。
+    # 倒挂：从海面上方往上找礁岛底面（地表规则铺的方解石），在它下面一格挂晶簇。每区块 48 次，没有岛的地方找不到就作罢。
+    # 目标必须是方解石：泡泡的支撑面按整格算，只认实心面的话会找到 Y 96 起的天湖湖底，把晶簇挂到湖下面。
     placed('mana_sea_crystal_hanging', NS + 'mana_sea_crystal_hanging', [
         count(48), {'type': 'minecraft:in_square'},
         {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': 64},
                                                        'max_inclusive': {'absolute': 80}}},
         {'type': 'minecraft:environment_scan', 'direction_of_search': 'up', 'max_steps': 24,
          'allowed_search_condition': {'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:air'},
-         'target_condition': {'type': 'minecraft:has_sturdy_face', 'direction': 'down'}},
+         'target_condition': all_of({'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:calcite'},
+                                    {'type': 'minecraft:has_sturdy_face', 'direction': 'down'})},
         {'type': 'minecraft:random_offset', 'xz_spread': 0, 'y_spread': -1},
         pred(survives(state('minecraft:amethyst_cluster', facing='down', waterlogged='false'))),
         {'type': 'minecraft:biome'}])
     # 岛顶：MOTION_BLOCKING 在海面停在水面，水面上的空气格下面是水，晶簇活不了，只会落在岛上；每区块 10 次，比倒挂少。
+    # 脚下限定为岛顶的海晶石 / 暗海晶石：天湖侧壁顶上那圈泡泡也有实心顶面，不限定会长在湖沿上。
     placed('mana_sea_crystal_reef_top', NS + 'mana_sea_crystal_reef_top', [
         count(10), {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': 'MOTION_BLOCKING'},
         pred(all_of({'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:air'},
+                    below_is(['minecraft:prismarine', 'minecraft:dark_prismarine']),
                     survives(state('minecraft:amethyst_cluster', facing='up', waterlogged='false')))),
         {'type': 'minecraft:biome'}])
     # 紫水晶海床：只长在紫水晶块和暗海晶石上，每区块 40 次。

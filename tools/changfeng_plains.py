@@ -1,6 +1,10 @@
 """用原版密度函数形成连片平原；只改长风气候带，地底洞穴沿用现有密度。"""
 from pathlib import Path
 import json
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from router_layers import reaches  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'src/main/resources/data/logos_dimension/worldgen'
@@ -51,15 +55,19 @@ def main():
     settings = json.loads(path.read_text(encoding='utf-8'))
     router = settings['noise_router']
     functions = DATA / 'density_function/changfeng'
-    # 再运行时不重复套混合层；原始地形与深度只保存一次。
-    if router['final_density'] != NAMESPACE + 'terrain':
+    # 再运行时不重复套混合层；原始地形与深度只保存一次。外面已经包了别的层（如魔潮海）时，
+    # 长风这一层还在引用链上，只重写自己的函数，不把外层存成原值（否则两层互相引用成环），见 router_layers.py。
+    layered = {key: reaches(router[key], NAMESPACE + name)
+               for key, name in [('final_density', 'terrain'), ('depth', 'depth'), ('preliminary_surface_level', 'surface')]}
+    if not layered['final_density']:
         write(functions / 'original.json', router['final_density'])
+    if not layered['depth']:
         write(functions / 'original_depth.json', add(router['depth'], 0))
     # 注册表文件根节点不接受引用字符串，引用需要包在一个原版函数里。
     saved_depth = json.loads((functions / 'original_depth.json').read_text(encoding='utf-8'))
     if isinstance(saved_depth, str):
         write(functions / 'original_depth.json', add(saved_depth, 0))
-    if router['preliminary_surface_level'] != NAMESPACE + 'surface':
+    if not layered['preliminary_surface_level']:
         write(functions / 'original_surface.json', router['preliminary_surface_level'])
     mask = ramp('minecraft:overworld/erosion', [(-.05, 0), (.15, 1), (1.2, 1)])
     for coordinate, points in [
@@ -79,9 +87,9 @@ def main():
     write(functions / 'depth.json', mix(NAMESPACE + 'original_depth', depth, NAMESPACE + 'region'))
     surface = add(74, mul(1.6, {'type': 'minecraft:noise', 'noise': 'minecraft:surface', 'xz_scale': .02, 'y_scale': 0}))
     write(functions / 'surface.json', {'type': 'minecraft:cache_2d', 'argument': mix(NAMESPACE + 'original_surface', surface, NAMESPACE + 'region')})
-    router['final_density'] = NAMESPACE + 'terrain'
-    router['depth'] = NAMESPACE + 'depth'
-    router['preliminary_surface_level'] = NAMESPACE + 'surface'
+    for key, name in [('final_density', 'terrain'), ('depth', 'depth'), ('preliminary_surface_level', 'surface')]:
+        if not layered[key]:
+            router[key] = NAMESPACE + name
     write(path, settings)
 
 

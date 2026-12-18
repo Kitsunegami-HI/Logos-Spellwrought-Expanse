@@ -17,6 +17,8 @@ public final class ManaBubbleBreathing {
     @SubscribeEvent
     static void breathe(LivingBreatheEvent event) {
         LivingEntity entity = event.getEntity();
+        // 每个生物每刻都会触发；不在水里（泡泡的流体状态是水）就不用查方块。
+        if (!entity.isInWater()) return;
         var eye = BlockPos.containing(entity.getX(), entity.getEyeY(), entity.getZ());
         if (!(entity.level().getBlockState(eye).getBlock() instanceof ManaBubbleBlock)) return;
         event.setCanBreathe(true);

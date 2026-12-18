@@ -6,8 +6,10 @@
 - 群系深度零点下移，预估地表放在海底以下 8 格让含水层灌水。
 - 地表规则：礁岛顶与岛底、磷光带的珊瑚块、按深度换色的海床。
 """
+import itertools
 import json
 
+from router_layers import reaches
 from mana_sea_common import (DATA, NS, FN, SHALLOWS, REACH, ABYSS, BIOMES, UNION, OFFSET, AXIS_ROUTER, FLOOR,
                              DEPTH_ZERO, ISLAND_TOP, VORTEX_RING, VORTEX_ISLAND, RIBBON, RIBBON_Y,
                              write, add, mul, dmin, dmax, dabs, spline, noise, mix)
@@ -17,35 +19,69 @@ MASK_SOFT = .02
 
 # ---------------------------------------------------------------- 遮罩
 
-def lattice():
-    """气候表里单值格点在每个轴上的取值（区间条目不算）。"""
+def climate_entries():
     doc = json.loads((DATA.parent / 'dimension/cloudsea.json').read_text(encoding='utf-8'))
+    return [e for e in doc['generator']['biome_source']['biomes'] if e['biome'][len(NS):] not in BIOMES]
+
+
+def lattice():
+    """气候表里每个轴出现过的单值（区间不算）。
+    区间条目里的单值也要收进来：麦田在怪异度上用 2.0 做标记、其余轴是区间，漏掉 2.0 的话，
+    怪异度 2.0 处离最近格值的距离被高估，遮罩会以为魔潮海赢了，把麦田压成海底。
+    多收的值只会让「离最近格值」变近，遮罩只会更保守。"""
     values = {axis: set() for axis in AXIS_ROUTER}
-    for entry in doc['generator']['biome_source']['biomes']:
-        p = entry['parameters']
-        if not any(isinstance(p[axis], list) for axis in AXIS_ROUTER):
-            for axis in AXIS_ROUTER:
-                values[axis].add(p[axis])
+    for entry in climate_entries():
+        for axis in AXIS_ROUTER:
+            if not isinstance(entry['parameters'][axis], list):
+                values[axis].add(entry['parameters'][axis])
     return {axis: sorted(v) for axis, v in values.items()}
+
+
+def axis_advantage(axis, values):
+    """单轴的「离最近格值的平方 − 离魔潮海盒子的平方」。"""
+    low, high = UNION[axis]
+
+    def f(x):
+        near = min(abs(x - v) for v in values)
+        out = max(0, low - x, x - high)
+        return near * near - out * out
+    return f
+
+
+def check_boxes(lat):
+    """区间条目（长风、麦田、玫瑰沙丘、根须洞穴……）不在直角网格上，遮罩不知道它们。
+    在每个区间条目的盒子里取格点，确认遮罩在那里为 0；以后谁加了离魔潮海近的区间条目，这里会报错。"""
+    parts = {axis: axis_advantage(axis, values) for axis, values in lat.items()}
+    for entry in climate_entries():
+        p = entry['parameters']
+        if not any(isinstance(p[axis], list) for axis in AXIS_ROUTER) or isinstance(p.get('depth', 0), list):
+            continue
+        grids = []
+        for axis in AXIS_ROUTER:
+            v = p[axis]
+            lo, hi = (max(v[0], -1.5), min(v[1], 1.5)) if isinstance(v, list) else (v, v)
+            grids.append([lo + (hi - lo) * i / 8 for i in range(9)])
+        worst = max(sum(parts[axis](x) for axis, x in zip(AXIS_ROUTER, point)) for point in itertools.product(*grids))
+        assert worst <= OFFSET ** 2 - MASK_SOFT, (entry['biome'], worst)
 
 
 def advantage(router):
     """各轴「离最近格值的平方 − 离盒子的平方」之和；大于 offset² 处魔潮海比所有格点都近。
     格点是完整的直角网格，离最近格点的平方距离等于各轴离最近格值的平方和，所以能拆成五条单轴样条相加。"""
+    lat = lattice()
+    check_boxes(lat)
     total = None
-    for axis, values in lattice().items():
+    for axis, values in lat.items():
         low, high = UNION[axis]
-
-        def f(x):
-            near = min(abs(x - v) for v in values)
-            out = max(0, low - x, x - high)
-            return near * near - out * out
+        f = axis_advantage(axis, values)
 
         def slope(x, h=1e-4):
             return (f(x + h) - f(x - h)) / (2 * h)
-        xs = {round(-1.5 + i * .025, 4) for i in range(121)} | {low, high} | {
+        # 样条覆盖到所有格值（麦田的 2.0 在 ±1.5 之外），区间外原版按端点导数线性外推。
+        edge = max(1.5, max(abs(v) for v in values))
+        xs = {round(-edge + i * .025, 4) for i in range(round(2 * edge / .025) + 1)} | {low, high} | {
             round((a + b) / 2, 4) for a, b in zip(values, values[1:])}
-        xs = sorted(x for x in xs if -1.5 <= x <= 1.5)
+        xs = sorted(x for x in xs if -edge <= x <= edge)
         part = {'type': 'minecraft:spline', 'spline': {'coordinate': router[AXIS_ROUTER[axis]], 'points': [
             {'location': x, 'value': round(f(x), 6), 'derivative': round(slope(x), 6)} for x in xs]}}
         total = part if total is None else add(total, part)
@@ -56,10 +92,14 @@ def advantage(router):
 
 def density(router):
     fn = DATA / 'density_function/mana_sea'
-    if router['final_density'] != FN + 'terrain':
-        write(fn / 'original.json', add(router['final_density'], 0))
-        write(fn / 'original_depth.json', add(router['depth'], 0))
-        write(fn / 'original_surface.json', add(router['preliminary_surface_level'], 0))
+    # 每个路由项各查一次：魔潮海这一层已经在引用链上（可能被别的层包在里面），就不再保存原值、不改路由，
+    # 只重写自己的函数文件；否则外层会被存成原值，两层互相引用成环。见 tools/router_layers.py。
+    layers = [('final_density', 'terrain', 'original'), ('depth', 'depth', 'original_depth'),
+              ('preliminary_surface_level', 'surface', 'original_surface')]
+    fresh = {key: not reaches(router[key], FN + name) for key, name, _ in layers}
+    for key, _, saved in layers:
+        if fresh[key]:
+            write(fn / f'{saved}.json', add(router[key], 0))
     write(fn / 'region.json', {'type': 'minecraft:cache_2d', 'argument': {
         'type': 'minecraft:clamp', 'min': 0, 'max': 1,
         'input': add(.5, mul(1 / (2 * MASK_SOFT), add(-OFFSET ** 2, advantage(router))))}})
@@ -107,9 +147,9 @@ def density(router):
     write(fn / 'depth.json', mix(FN + 'original_depth', depth, region))
     # 预估地表在海底以下 8 格（海底最高约 60，这里不超过 52 < 55）：原版含水层这样才按海平面灌水。
     write(fn / 'surface.json', {'type': 'minecraft:cache_2d', 'argument': mix(FN + 'original_surface', add(floor, -8), region)})
-    router['final_density'] = FN + 'terrain'
-    router['depth'] = FN + 'depth'
-    router['preliminary_surface_level'] = FN + 'surface'
+    for key, name, _ in layers:
+        if fresh[key]:
+            router[key] = FN + name
 
 
 # ---------------------------------------------------------------- 地表规则
@@ -179,6 +219,7 @@ def ribbon(name):
 
 def surface_rule(settings):
     rules = settings['surface_rule']['sequence']
+    assert rules[0]['if_true']['type'] == 'minecraft:vertical_gradient', '第一条应是基岩规则'
     ids = [NS + b for b in BIOMES]
     rules[:] = [r for r in rules if not (r.get('if_true', {}).get('type') == 'minecraft:biome'
                                          and r['if_true']['biome_is'][0] in ids)]

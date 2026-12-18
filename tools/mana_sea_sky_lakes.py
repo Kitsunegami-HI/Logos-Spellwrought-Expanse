@@ -8,15 +8,11 @@
 """
 import math
 import random
-import sys
-from pathlib import Path
 
 from PIL import Image
 
+from blueprint_nbt import write_structure
 from mana_sea_common import ROOT, RES, DATA, NS, REACH, write, state
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blueprint_nbt import write_structure  # noqa: E402
 
 ASSETS = ROOT / 'src/main/resources/assets/logos_dimension'
 BUBBLE = 'mana_bubble'

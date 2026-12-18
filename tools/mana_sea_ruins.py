@@ -4,13 +4,9 @@
 模板原点投影到海底再下沉 1 格：y=0 那一层嵌在海床里，与海床齐平；石柱、倒下的柱段从 y=1 起。
 """
 import math
-import sys
-from pathlib import Path
 
+from blueprint_nbt import write_structure
 from mana_sea_common import RES, DATA, NS, REACH, ABYSS, write, state
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blueprint_nbt import write_structure  # noqa: E402
 
 SIZE = 15
 C = 7            # 中心
@@ -129,10 +125,6 @@ def write_all():
     variants = [('standing', standing(), 2), ('collapsed', collapsed(), 2), ('buried', buried(), 1)]
     for name, cells, _ in variants:
         write_structure(RES / f'structure/mana_sea/rune_circle_{name}.nbt', (SIZE, 6, SIZE), cells, data_version=4790)
-    # 旧的单一模板不再用
-    old = RES / 'structure/mana_sea/rune_circle.nbt'
-    if old.exists():
-        old.unlink()
     # 风化：先按 12% 随机去掉石砖类方块（不碰海晶灯和海晶石），再把石砖换成裂纹 25%、苔石 20%。
     write(RES / f'tags/block/{ROT_TAG}.json', {'replace': False, 'values': [
         'minecraft:stone_bricks', 'minecraft:cracked_stone_bricks', 'minecraft:mossy_stone_bricks',
