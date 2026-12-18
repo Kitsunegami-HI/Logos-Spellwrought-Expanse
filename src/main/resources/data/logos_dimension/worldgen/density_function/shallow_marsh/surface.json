@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": 1,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1,
+          "argument2": "logos_dimension:shallow_marsh/region"
+        }
+      },
+      "argument2": "logos_dimension:shallow_marsh/original_surface"
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": "logos_dimension:shallow_marsh/region",
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": 52,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 1.5,
+          "argument2": {
+            "type": "minecraft:noise",
+            "noise": "minecraft:surface",
+            "xz_scale": 0.05,
+            "y_scale": 0
+          }
+        }
+      }
+    }
+  }
+}
