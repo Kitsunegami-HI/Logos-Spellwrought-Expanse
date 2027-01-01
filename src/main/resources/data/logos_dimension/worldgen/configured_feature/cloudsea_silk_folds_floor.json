@@ -2,58 +2,159 @@
   "type": "minecraft:simple_block",
   "config": {
     "to_place": {
-      "type": "minecraft:weighted_state_provider",
-      "entries": [
+      "type": "minecraft:noise_provider",
+      "seed": 740031,
+      "noise": {
+        "firstOctave": 0,
+        "amplitudes": [
+          1.0
+        ]
+      },
+      "scale": 0.004,
+      "states": [
         {
-          "data": {
-            "Name": "minecraft:tall_grass"
-          },
-          "weight": 64
+          "Name": "minecraft:tall_grass"
         },
         {
-          "data": {
-            "Name": "minecraft:short_grass"
-          },
-          "weight": 16
+          "Name": "minecraft:tall_grass"
         },
         {
-          "data": {
-            "Name": "logos_dimension:journey_meadow_grass_young"
-          },
-          "weight": 4
+          "Name": "minecraft:short_grass"
         },
         {
-          "data": {
-            "Name": "minecraft:oxeye_daisy"
-          },
-          "weight": 6
+          "Name": "minecraft:short_grass"
         },
         {
-          "data": {
-            "Name": "logos_dimension:journey_fireweed",
-            "Properties": {
-              "season": "0"
-            }
-          },
-          "weight": 4
+          "Name": "minecraft:short_grass"
         },
         {
-          "data": {
-            "Name": "logos_dimension:journey_silver_anemone",
-            "Properties": {
-              "season": "0"
-            }
-          },
-          "weight": 4
+          "Name": "minecraft:short_grass"
         },
         {
-          "data": {
-            "Name": "logos_dimension:journey_heather",
-            "Properties": {
-              "season": "0"
-            }
-          },
-          "weight": 2
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:tall_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
+        },
+        {
+          "Name": "minecraft:short_grass"
         }
       ]
     }

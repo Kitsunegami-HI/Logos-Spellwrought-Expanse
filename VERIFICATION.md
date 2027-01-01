@@ -1,5 +1,16 @@
 # 首版验证记录
 
+## 长风平原重做：长坡、草浪与顺风的草（2027-01-01）
+
+分支 `feat/longwind-plains-redesign`，基于 main `13194ffe`。设计见 [长风平原](docs/CHANGFENG_PLAINS.md)。
+
+| 项 | 结果 |
+|---|---|
+| 生成脚本 | `tools/changfeng_plains.py` 连续运行两次，第二次没有产生任何文件差异；浅水泽原仍在最外层 |
+| 美术 | 把草簇与粒子贴图拼图放大看过；没有进游戏看 |
+| 单元、构建、世界测试 | 本机没有跑，交给 PR 的 GitHub CI，结果以 PR 检查为准。新增 `ChangfengWindTest`，`PlainsFloorTest` 按新设计改写 |
+| 没测 | 实际客户端（`group:changfeng` 已随改动更新，没有运行）、光影包、FPS、联机；长坡的间距与坡度、草浪宽度、植被覆盖率都是按噪声参数推算，没有实测；风声音量与粒子疏密没有人听过、看过 |
+
 ## 车万女仆拿爆裂魔杖：蓄力前等魔力攒够的注入挂回去（2026-11-29）
 
 分支 `fix/maid-explosion-charge`，基于 main `f06b41dc`（#339）。Logos 把女仆蓄力从 `compat/tlm/CastSpells.begin` 挪进了 `MaidCaster.beginCharge`（#474），`mixin/ExplosionMaidChargeMixin` 还挂在 `CastSpells.begin` 上，`require = 0` 所以没报错，一直没生效：女仆魔力池不到 6400 也照常拿全部魔力去蓄，松手时 `ExplosionStaffCastMixin` 发现没注满又退回去，看上去一直在蓄、一直放不出来。现在注入 `MaidCaster.beginCharge` 头上（参数和原来的 `begin` 一样，返回 false 表示没开始蓄），仍是 `@Pseudo`、`require = 0`。Logos jar 用 `builds/lacerta-jars/logos-0.7.2.jar`（含 main 到 #492，`compat/tlm` 和 `Casting` 的方法签名和 main 一致），车万女仆 `touhoulittlemaid-2.0.0-neoforge+mc26.1.2-snapshot.jar`。

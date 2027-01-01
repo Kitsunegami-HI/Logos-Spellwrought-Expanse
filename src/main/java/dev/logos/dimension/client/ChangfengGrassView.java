@@ -42,12 +42,15 @@ public class ChangfengGrassView implements UIScenario {
             .runCommand("execute in logos_dimension:cloudsea run fillbiome -24 180 -24 24 191 24 logos_dimension:cloudsea_silk_folds")
             .server("用原版放置特征生成草地", ctx -> {
                 var level=ctx.server().getLevel(LogosDimension.CLOUDSEA);
-                var feature=level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE).getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.PLACED_FEATURE,LogosDimension.id("cloudsea_silk_folds_floor")));
-                for(int x:new int[]{-16,0}) for(int z:new int[]{-16,0}) feature.value().placeWithBiomeCheck(level,level.getChunkSource().getGenerator(),net.minecraft.util.RandomSource.create(8931+x*31+z),new BlockPos(x,Y+1,z));
+                // 与群系里的先后一致：先铺草浪，再补散草；两层种子分开，免得撞在同一批位置。
+                for(String name:new String[]{"cloudsea_silk_folds_floor","changfeng_scatter"}) {
+                var feature=level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE).getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.PLACED_FEATURE,LogosDimension.id(name)));
+                for(int x:new int[]{-16,0}) for(int z:new int[]{-16,0}) feature.value().placeWithBiomeCheck(level,level.getChunkSource().getGenerator(),net.minecraft.util.RandomSource.create(8931+x*31+z+name.hashCode()),new BlockPos(x,Y+1,z));
+                }
                 int grass=0;
                 for(int x=-16;x<16;x++) for(int z=-16;z<16;z++) {
                     var state=level.getBlockState(new BlockPos(x,Y+1,z));
-                    if(state.is(Blocks.TALL_GRASS)||state.is(Blocks.SHORT_GRASS)||state.is(CloudseaBlocks.MEADOW_GRASS_YOUNG.get())) grass++;
+                    if(state.is(Blocks.TALL_GRASS)||state.is(Blocks.SHORT_GRASS)) grass++;
                 }
                 coverage=grass/1024.0;
                 System.out.println("CHANGFENG_COVERAGE "+coverage);

@@ -3,8 +3,8 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "plant": "logos_dimension:block/changfeng/short_2",
-    "particle": "logos_dimension:block/changfeng/short_2"
+    "plant": "logos_dimension:block/changfeng/tall_2_upper",
+    "particle": "logos_dimension:block/changfeng/tall_2_upper"
   },
   "elements": [
     {
@@ -26,14 +26,14 @@
           8
         ],
         "axis": "y",
-        "angle": -45
+        "angle": -22.5
       },
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
             16,
+            0,
+            0,
             16
           ],
           "texture": "#plant",
@@ -53,14 +53,14 @@
     },
     {
       "from": [
+        8,
         0,
-        0,
-        8
+        0
       ],
       "to": [
+        8,
         16,
-        16,
-        8
+        16
       ],
       "shade": false,
       "rotation": {
@@ -70,10 +70,10 @@
           8
         ],
         "axis": "y",
-        "angle": 45
+        "angle": -22.5
       },
       "faces": {
-        "north": {
+        "east": {
           "uv": [
             0,
             0,
@@ -83,11 +83,11 @@
           "texture": "#plant",
           "tintindex": 0
         },
-        "south": {
+        "west": {
           "uv": [
-            0,
-            0,
             16,
+            0,
+            0,
             16
           ],
           "texture": "#plant",

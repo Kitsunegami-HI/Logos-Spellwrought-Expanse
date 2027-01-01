@@ -36,13 +36,8 @@
       },
       "argument2": {
         "type": "minecraft:mul",
-        "argument1": 0.08,
-        "argument2": {
-          "type": "minecraft:noise",
-          "noise": "minecraft:surface",
-          "xz_scale": 0.02,
-          "y_scale": 0
-        }
+        "argument1": 0.05,
+        "argument2": "logos_dimension:changfeng/rise"
       }
     },
     "argument2": {

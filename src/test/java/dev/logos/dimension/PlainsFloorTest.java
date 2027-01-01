@@ -51,25 +51,25 @@ class PlainsFloorTest {
             "长风草原不应再引用共享草地表");
     }
 
-    /** 长风草原的招牌是"风里的长草"：牧草压过其它，短草与幼草补齐高度层次。 */
-    @Test void silkFoldsIsWindsweptGrass()throws Exception{
-        var w=weights(SILK+"_floor");
-        // 长风草原的主草是原版高草丛（两格高、自带群系草色），短草只是补层次；
-        // 高草丛的上端由渲染层的叠加几何带出摆动。
-        int tall=w.getOrDefault("minecraft:tall_grass",0);
-        int grass=tall
-                 +w.getOrDefault("logos_dimension:journey_meadow_grass",0)
-                 +w.getOrDefault("minecraft:short_grass",0);
-        int young=w.getOrDefault("logos_dimension:journey_meadow_grass_young",0);
-        int flowers=0;
-        for(var entry:w.entrySet())
-            if(!entry.getKey().contains("meadow_grass")
-                &&!entry.getKey().equals("minecraft:short_grass")
-                &&!entry.getKey().equals("minecraft:tall_grass"))
-                flowers+=entry.getValue();
-        assertTrue(tall>=40,"高草丛应该是长风草原的主草（现在 "+tall+"）");
-        assertTrue(grass>flowers*2,"草的权重应当明显压过野花");
-        assertTrue(young>0,"缺少幼草");
+    /** 长风草原的招牌是草浪：高草成条、短草成片，条带反复交替；高草过半就会挡住视线，不再开阔。 */
+    @Test void silkFoldsIsWavesOfGrass()throws Exception{
+        var ground=vegetation(SILK);
+        assertTrue(ground.indexOf("logos_dimension:"+SILK+"_floor")<ground.indexOf("logos_dimension:changfeng_scatter"),"先铺草浪，再补散草");
+        var provider=data("worldgen/configured_feature/"+SILK+"_floor").getAsJsonObject("config").getAsJsonObject("to_place");
+        assertEquals("minecraft:noise_provider",provider.get("type").getAsString());
+        int tall=0,total=0,bands=0;String previous="";
+        for(var state:provider.getAsJsonArray("states")){
+            String name=state.getAsJsonObject().get("Name").getAsString();
+            assertTrue(Set.of("minecraft:tall_grass","minecraft:short_grass").contains(name),"草浪里混进了 "+name);
+            total++;if(name.equals("minecraft:tall_grass")){tall++;if(!name.equals(previous))bands++;}
+            previous=name;
+        }
+        assertTrue(tall*4>=total&&tall*5<=total*2,"高草应占两成半到四成："+tall+"/"+total);
+        assertTrue(bands>=6,"高草条带太少，看不出一道道草浪："+bands);
+        var w=weights("changfeng_scatter");
+        int all=w.values().stream().mapToInt(Integer::intValue).sum();
+        int flowers=all-w.getOrDefault("minecraft:short_grass",0)-w.getOrDefault("minecraft:tall_grass",0);
+        assertTrue(flowers>0&&flowers*10<=all,"野花只能零星点缀："+flowers+"/"+all);
     }
 
     /** 旷野丘陵是起伏草坡：草更碎、夹砾石与卷叶蕨，野花很少。 */
@@ -108,8 +108,8 @@ class PlainsFloorTest {
 
     /** 删除矮草后必须使用原版 ID，并保留合并后的短草总权重。 */
     @Test void plainsShortGrassUsesVanillaRegistryId()throws Exception{
-        for(var entry:Map.of(SILK,16,"cloudsea_dawn_ribbons",56).entrySet()){
-            var w=weights(entry.getKey()+"_floor");
+        for(var entry:Map.of("changfeng_scatter",84,"cloudsea_dawn_ribbons_floor",56).entrySet()){
+            var w=weights(entry.getKey());
             assertEquals(entry.getValue(),w.get("minecraft:short_grass"),entry.getKey()+" 短草 ID 或总权重错误");
             assertFalse(w.containsKey("logos_dimension:short_grass"),"短草属于 minecraft 命名空间");
             assertFalse(w.containsKey("logos_dimension:journey_meadow_grass_short"),"不应再引用已删除的矮草");

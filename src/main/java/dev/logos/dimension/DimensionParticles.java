@@ -22,6 +22,9 @@ public final class DimensionParticles {
     public static final DeferredHolder<ParticleType<?>,SimpleParticleType> SPROUT_MARK=TYPES.register("sprout_mark",()->new SimpleParticleType(false));
     /** 温泉水蒸气粒子：在温泉水面或热泉石上缓缓升腾、旋转扩散的白色热气。 */
     public static final DeferredHolder<ParticleType<?>,SimpleParticleType> STEAM=TYPES.register("hot_spring_steam",()->new SimpleParticleType(false));
+    /** 长风平原：被风带走的草籽，和贴着草面掠过的一缕风（WindPollen 在客户端生成）。 */
+    public static final DeferredHolder<ParticleType<?>,SimpleParticleType> CHANGFENG_SEED=TYPES.register("changfeng_seed",()->new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>,SimpleParticleType> CHANGFENG_STREAK=TYPES.register("changfeng_streak",()->new SimpleParticleType(false));
     public static void register(IEventBus bus){TYPES.register(bus);}
     private DimensionParticles(){}
 }
