@@ -108,6 +108,22 @@ def adapt(s):
     if 'waterlogged' in p:p['waterlogged']='false'
     return st('minecraft:'+n,**p)
 
+# 屋面换色：只在屋檐高度以上，把深板岩构件换成同形状的彩瓦，朝向、半砖和转角属性原样保留。
+# 每栋房子一种主色，村里红瓦与青瓦相间；长屋是石堡，蓝图 01 本来就是青色屋面，都不动。
+ROOFS={'gabled_house':('terracotta',5),'garden_house':('terracotta',10),'timber_house':('terracotta',12),
+       'reference_02':('teal',9),'stone_cottage':('teal',4)}
+ROOF_TILES={'terracotta':{'stairs':'minecraft:brick_stairs','slab':'minecraft:brick_slab','full':'logos_dimension:journey_roof_tile'},
+            'teal':{'stairs':'minecraft:dark_prismarine_stairs','slab':'minecraft:dark_prismarine_slab','full':'minecraft:dark_prismarine'}}
+ROOF_STONE=('deepslate_brick','deepslate_tile','cobbled_deepslate','polished_deepslate')
+def recolor_roof(src,ref):
+    if ref not in ROOFS:return
+    tone,eave=ROOFS[ref];tiles=ROOF_TILES[tone]
+    for pos,s in list(src.items()):
+        n=s['Name'].removeprefix('minecraft:')
+        if pos[1]<eave or not n.startswith(ROOF_STONE):continue
+        shape='stairs' if n.endswith('_stairs') else 'slab' if n.endswith('_slab') else 'full' if n in {'deepslate_bricks','deepslate_tiles','cobbled_deepslate','polished_deepslate'} else None
+        if shape:src[pos]=st(tiles[shape],**s.get('Properties',{}));stats['recolored_roof_blocks']+=1
+
 def choose_door(c,size):
     choices=[]
     for (x,y,z),s in c.items():
@@ -140,6 +156,7 @@ for entry in manifest:
     _,removed=without_terrain(raw,max(0,door[1]-1))
     for pos in removed:src.pop(pos,None)
     clear=room_air(src,spec['size'])
+    recolor_roof(src,ref)  # 放在净空计算之后：室内外判断仍按原材料，换色不影响清空范围
     stats['removed_source_terrain']+=len(removed)
     for farm in [False,True]:
         margin=1 if ref=='stone_cottage' else 3 if ref=='long_house' else 2
@@ -250,9 +267,10 @@ for town in [False,True]:
         cuboid(c,(x,g+1,z),(x+1,g+1,z+1),WOOD)
         if town:
             for xx in [x,x+2]:cuboid(c,(xx,g+1,z),(xx,g+3,z),st('spruce_fence'))
-            cuboid(c,(x-1,g+4,z-1),(x+3,g+4,z+2),st('spruce_slab',type='bottom',waterlogged=False))
+            # 摊棚顶按列交替樱木与白桦半砖，远看是粉白条纹的布棚。
+            for xx in range(x-1,x+4):cuboid(c,(xx,g+4,z-1),(xx,g+4,z+2),st('cherry_slab' if (xx-x)%2 else 'birch_slab',type='bottom',waterlogged=False))
             c[x,g+2,z]=st('barrel',facing='up',open=False)
-        else:c[x,g+2,z]=st('flower_pot')
+        else:c[x,g+2,z]=st({(4,4):'potted_cornflower',(19,4):'potted_pink_tulip',(4,19):'potted_allium',(19,19):'potted_azure_bluet'}[x,z])
     for x,z in [(7,7),(16,7),(7,16),(16,16)]:lamp(c,x,g+1,z)
     for x,z,f in [(12,0,'north'),(12,23,'south'),(0,12,'west'),(23,12,'east')]:joint(c,e,(x,g+1,z),f,'plaza_road','road_entry',label+'_roads')
     footings(c,e,g+1,'plaza')

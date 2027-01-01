@@ -1,5 +1,19 @@
 # 首版验证记录
 
+## 远行大陆日漫材质（2027-01-01）
+
+分支 `ai/journey-anime-art`，基于 main `13194ffe`。画法见 [日漫材质画法](docs/JOURNEY_ANIME_PAINT.md)。
+
+| 项 | 结果 |
+|---|---|
+| 生成器可复现 | 改动前重跑 `journey_art`、`journey_tree_art`、`settlements`、`wayside_ruins`，除云岫峰林（由它自己的脚本覆盖）外，贴图和模板与仓库逐像素、逐字节一致 |
+| 房屋模板 | 新旧逐格比较：尺寸、位置、方块实体数据、状态属性全部相同，只换了 6824 格的方块种类（楼梯换楼梯、半砖换半砖、整块换整块、空花盆换盆栽） |
+| 审计脚本 | `audit_settlements`（新加屋面检查）、`audit_wayside_ruins`、`audit_elven_forest` 通过 |
+| 构建、单元、世界测试 | 本机没跑，以 PR 的 CI 为准 |
+| 软件预览 | 材质、四栋房屋、三座遗迹和小村广场的新旧对照，不是游戏截图 |
+
+没测：实际客户端观感、四季换色在大片森林里的样子、光影包、帧率；`audit_wheat_plains` 需要反编译源码包，本机没有，没跑成。
+
 ## 车万女仆拿爆裂魔杖：蓄力前等魔力攒够的注入挂回去（2026-11-29）
 
 分支 `fix/maid-explosion-charge`，基于 main `f06b41dc`（#339）。Logos 把女仆蓄力从 `compat/tlm/CastSpells.begin` 挪进了 `MaidCaster.beginCharge`（#474），`mixin/ExplosionMaidChargeMixin` 还挂在 `CastSpells.begin` 上，`require = 0` 所以没报错，一直没生效：女仆魔力池不到 6400 也照常拿全部魔力去蓄，松手时 `ExplosionStaffCastMixin` 发现没注满又退回去，看上去一直在蓄、一直放不出来。现在注入 `MaidCaster.beginCharge` 头上（参数和原来的 `begin` 一样，返回 false 表示没开始蓄），仍是 `@Pseudo`、`require = 0`。Logos jar 用 `builds/lacerta-jars/logos-0.7.2.jar`（含 main 到 #492，`compat/tlm` 和 `Casting` 的方法签名和 main 一致），车万女仆 `touhoulittlemaid-2.0.0-neoforge+mc26.1.2-snapshot.jar`。

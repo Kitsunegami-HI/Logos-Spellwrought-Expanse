@@ -1,7 +1,9 @@
 """Final, deterministic block art pass. Static baked geometry; no per-plant renderers."""
 from pathlib import Path
 from PIL import Image, ImageDraw
-import json, math, random, re, runpy
+import json, math, random, re, runpy, sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import anime_paint as paint
 
 ROOT=Path(__file__).resolve().parent.parent
 R=ROOT/'src/main/resources';A=R/'assets/logos_dimension';D=R/'data/logos_dimension'
@@ -25,51 +27,41 @@ def model(name,elements,textures,cutout=False):
     write(A/'models/block'/f'{name}.json',{'parent':'minecraft:block/block','ambientocclusion':not cutout,'textures':{'particle':next(iter(textures.values())),**textures},'elements':elements,**({'render_type':'neoforge:cutout'} if cutout else {})})
 def local(name):return 'logos_dimension:block/'+name
 def stone_texture(name,color,kind='rock'):
-    rng=random.Random(name);c=rgb(color);im=Image.new('RGBA',(32,32),c+(255,));q=ImageDraw.Draw(im)
-    for n in range(55):
-        x=rng.randrange(32);y=rng.randrange(32);w=rng.randrange(2,9);h=rng.randrange(1,5)
-        q.polygon([(x,y),(x+w,y-1),(x+w-1,y+h),(x+1,y+h+1)],fill=tint(c,rng.randrange(-13,14))+(255,))
-    if kind in ['rock','slate','limestone']:
-        for y in [6,18,28]:
-            points=[(x,y+int(1.5*math.sin(x*.4+y))) for x in range(-2,35,3)]
-            q.line(points,fill=tint(c,-30)+(255,),width=1);q.line([(x,yy+1) for x,yy in points],fill=tint(c,13)+(255,),width=1)
-        for x,y in [(4,8),(23,19),(13,29)]:q.line([(x,y),(x-2,y+4),(x+1,y+7)],fill=tint(c,-23)+(255,),width=1)
-    if kind=='bricks':
-        for y in [0,8,16,24]:
-            q.line((0,y,31,y),fill=tint(c,-40)+(255,));q.line((0,y+1,31,y+1),fill=tint(c,16)+(255,))
-            for x in range(-16+(y//8%2)*8,33,16):q.line((x,y,x,y+8),fill=tint(c,-36)+(255,))
-    if kind in ['wood','bark']:
-        q.rectangle((0,0,31,31),fill=c+(255,))
-        for x in range(0,32,3):
-            points=[(x+round(math.sin(y*.23+x)*1.1),y) for y in range(32)]
-            q.line(points,fill=tint(c,-24 if x%2 else 15)+(255,),width=1)
-        for x,y in [(8,12),(23,27)]:q.ellipse((x-2,y-4,x+2,y+4),outline=tint(c,-28)+(255,));q.line((x,y-2,x,y+2),fill=tint(c,16)+(255,))
-    if kind=='plaster':
-        for n in range(40):
-            x=rng.randrange(32);y=rng.randrange(32);q.point((x,y),fill=tint(c,rng.choice([-17,13]))+(255,))
-        q.line([(2,1),(3,7),(1,10)],fill=tint(c,-24)+(255,))
-    if kind=='tiles':
-        for y in range(0,32,8):
-            for x in range(-8+(y//8%2)*4,32,8):
-                q.rectangle((x,y,x+7,y+7),fill=tint(c,-7)+(255,));q.line((x+3,y+1,x+3,y+6),fill=tint(c,20)+(255,),width=2)
-                q.line((x,y+7,x+7,y+7),fill=tint(c,-32)+(255,),width=1);q.line((x+7,y,x+7,y+7),fill=tint(c,-26)+(255,))
+    """材质只在这里选画法，明暗全部交给 anime_paint。"""
     if name=='journey_timber_frame':
-        for x in [0,27]:q.rectangle((x,0,x+4,31),fill='#514336')
-        for y in [0,27]:q.rectangle((0,y,31,y+4),fill='#514336')
-        q.line((4,4,27,27),fill='#66513d',width=3);q.line((5,4,28,27),fill='#8b7250',width=1)
-    save(im,name)
+        # 梁柱压在灰泥上：亮边在左上，落影在右下，斜撑画在同一套光里。
+        im=paint.plaster(name,color);q=ImageDraw.Draw(im);beam=paint.ramp('#6a4d3a',.85);shade=paint.ramp(color,.9)[1]
+        q.line((6,5,28,27),fill=shade,width=5);q.line((4,4,27,27),fill=beam[2],width=4);q.line((5,3,28,26),fill=beam[3]);q.line((3,5,26,28),fill=beam[0])
+        q.rectangle((5,5,26,5),fill=shade);q.rectangle((5,5,5,26),fill=shade)
+        for x in [0,27]:q.rectangle((x,0,x+4,31),fill=beam[2]);q.line((x,0,x,31),fill=beam[3]);q.line((x+4,0,x+4,31),fill=beam[0]);q.line((x+2,0,x+2,31),fill=beam[1])
+        for y in [0,27]:q.rectangle((0,y,31,y+4),fill=beam[2]);q.line((0,y,31,y),fill=beam[3]);q.line((0,y+4,31,y+4),fill=beam[0]);q.line((6,y+2,22,y+2),fill=beam[1])
+    elif kind=='glass':
+        # 暖窗：自上而下由亮到橙，两道斜光。
+        r=paint.ramp(color);im=Image.new('RGB',(32,32))
+        for y in range(32):
+            for x in range(32):
+                c=paint.mix(r[4],r[2],min(4,y//7)/4)
+                if (x+y)%32 in [9,10,11,12,15]:c=paint.mix(c,(255,250,228),.55)
+                im.putpixel((x,y),c)
+    else:
+        im={'limestone':lambda:paint.facets(name,color,count=7,flat=2.5,contrast=.66),
+            'slate':lambda:paint.facets(name,color,count=10,flat=2.6,contrast=.7),
+            'rock':lambda:paint.facets(name,color,count=8,flat=1.25),
+            'bricks':lambda:paint.masonry(name,color),'plaster':lambda:paint.plaster(name,color),
+            'tiles':lambda:paint.scales(name,color)}.get(kind,lambda:paint.grain(name,color))()
+    save(im.convert('RGBA'),name)
 
 solids={
- 'journey_limestone':('#a9adb0','limestone'), 'journey_lime_plaster':('#d6d0bf','plaster'),
- 'journey_timber_frame':('#d5cbb8','plaster'), 'journey_roof_tile':('#8f5447','tiles'),
- 'cloudsea_porcelain':('#c3cdcd','plaster'), 'cloudsea_mantle':('#68777b','rock'),
- 'cloudsea_demonstone':('#514c5e','rock'), 'cloudsea_ivory_bricks':('#c1c0b6','bricks'),
- 'cloudsea_dark_timber':('#51443b','wood'), 'cloudsea_blue_slate':('#586c77','slate'),
- 'cloudsea_lit_window':('#b6a477','plaster'), 'cloudsea_stem':('#716b59','bark')}
+ 'journey_limestone':('#b3b8bd','limestone'), 'journey_lime_plaster':('#ebe2cc','plaster'),
+ 'journey_timber_frame':('#eadfc8','plaster'), 'journey_roof_tile':('#c4664c','tiles'),
+ 'cloudsea_porcelain':('#cddcde','plaster'), 'cloudsea_mantle':('#6c8490','rock'),
+ 'cloudsea_demonstone':('#5d5274','rock'), 'cloudsea_ivory_bricks':('#d6cfbb','bricks'),
+ 'cloudsea_dark_timber':('#63493a','wood'), 'cloudsea_blue_slate':('#557a96','slate'),
+ 'cloudsea_lit_window':('#f0b75e','glass'), 'cloudsea_stem':('#716b59','bark')}
 for name,(color,kind) in solids.items():
     stone_texture(name,color,kind);elements=[cube([0,0,0],[16,16,16],cull=True)];textures={'body':local(name)}
     if name=='journey_limestone':
-        stone_texture(name+'_top','#b7bab9','limestone')
+        stone_texture(name+'_top','#bfc4c6','limestone')
         # Continuous exterior planes match the full-cube occlusion shape. Bedding stays in the texture.
         elements[0]['faces']['up']['texture']='#top';textures['top']=local(name+'_top')
     elif name=='journey_timber_frame':
@@ -83,38 +75,28 @@ for name,(color,kind) in solids.items():
         elements=[]
         for z in range(0,16,4):elements.append(cube([0,0,z],[16,16-(z%8)*.08,z+4],cull=True))
     elif name=='cloudsea_lit_window':
-        stone_texture('journey_window_glass','#d2b578','plaster');textures.update(beam=local('cloudsea_dark_timber'),glass=local('journey_window_glass'))
+        stone_texture('journey_window_glass','#f0b75e','glass');textures.update(beam=local('cloudsea_dark_timber'),glass=local('journey_window_glass'))
         elements=[cube([1,1,1],[15,15,15],'glass',True)]
         for x in [0,7,14]:elements.append(cube([x,0,0],[x+2,16,16],'beam',True,sides=('north','south','east','west')))
         for y in [0,7,14]:elements.append(cube([0,y,0],[16,y+2,16],'beam',True,sides=('north','south','up','down')))
     elif name=='cloudsea_stem':
-        im=Image.new('RGBA',(32,32),'#9e9477');q=ImageDraw.Draw(im)
-        for radius in [3,6,9,12,15]:q.ellipse((16-radius,16-radius,16+radius,16+radius),outline='#766f59',width=1)
-        q.line((16,16,28,26),fill='#665e4f',width=1);save(im,'journey_beech_end');textures['end']=local('journey_beech_end')
+        im=paint.rings('#b39f7c','#766f59').convert('RGBA');save(im,'journey_beech_end');textures['end']=local('journey_beech_end')
         for side in ['up','down']:elements[0]['faces'][side]['texture']='#end'
     model(name,elements,textures)
 
 biomes=re.findall(r'([A-Z_]+)\("([^\"]+)",0x([A-F0-9]+),0x([A-F0-9]+)',(ROOT/'src/main/java/dev/logos/dimension/cloudsea/CloudseaBiome.java').read_text(encoding='utf-8'))
 for key,title,ground,leaf in biomes:
-    bid='cloudsea_'+key.lower();rng=random.Random(bid);evergreen=key in ['LILAC_STEPS','CLOUDROOT_SHELVES','FIR_HEART']
+    bid='cloudsea_'+key.lower();evergreen=key in ['LILAC_STEPS','CLOUDROOT_SHELVES','FIR_HEART']
     for season in range(4):
         c=rgb(leaf);c=tint(c,9 if season==0 else 0)
         if season==2 and not evergreen:c=[(161,115,48),(164,94,46),(178,137,58)][sum(map(ord,key))%3]
         if season==3 and not evergreen:c=(130,144,131)
-        im=Image.new('RGBA',(32,32));q=ImageDraw.Draw(im);fringe=Image.new('RGBA',(32,32));f=ImageDraw.Draw(fringe)
-        # Overlapping serrated leaf clusters, avoiding the old regular tiled rectangles.
-        for n in range(42 if season!=3 or evergreen else 27):
-            x=rng.randrange(-3,33);y=rng.randrange(-3,33);w=rng.randrange(4,9);h=rng.randrange(3,6);shade=tint(c,rng.randrange(-22,20))+(255,)
-            points=[(x-w//2,y),(x-2,y-h//2),(x,y-h),(x+2,y-h//2),(x+w//2,y),(x+2,y+1),(x,y+h//2),(x-2,y+1)]
-            q.polygon(points,fill=shade);q.line((x-w//2+1,y,x+w//2-1,y),fill=tint(c,22)+(255,),width=1)
-            if n%3==0:f.polygon(points,fill=shade);f.line((x,y-h+1,x,y+h//2),fill=tint(c,25)+(255,),width=1)
-        name=f'{bid}_leaf_{season}';save(im,name);save(fringe,name+'_fringe')
+        name=f'{bid}_leaf_{season}';thin=season==3 and not evergreen
+        im=paint.foliage(name,c,count=38 if thin else 62);fringe=paint.foliage(name+'-fringe',c,count=10 if thin else 15)
+        save(im,name);save(fringe,name+'_fringe')
         elements=[cube([0,0,0],[16,16,16],cull=True)]
         elements += [blade(8,8,1,16,14,angle=45,tex='fringe',cull=True),horizontal(14.9,'fringe',cull=True)]
         model(name,elements,{'body':local(name),'fringe':local(name+'_fringe')},True)
-        # Preserve the historical leaf RNG stream after moving turf art to its own generator.
-        for _ in range(170):rng.randrange(32);rng.randrange(32);rng.randrange(-15,16)
-        for _ in range(100):rng.randrange(32);rng.randrange(32);rng.randrange(3)
 
 stone_texture('journey_botanical_stem','#62764a','wood');stone_texture('journey_botanical_bark','#786144','bark')
 stone_texture('journey_botanical_leaf','#647d48','plaster')
@@ -168,7 +150,7 @@ def draw_plant(kind,season):
     return im
 
 def plant_model(name,kind,season=0):
-    texture=name;save(draw_plant(kind,season),texture)
+    texture=name;save(paint.rooted(draw_plant(kind,season)),texture)
     elements=[blade(angle=45),blade(angle=-45)]
     if kind=='meadow_grass':
         elements=[blade(8,z,0,16,h) for z,h in [(2,9),(6,13),(10,11),(14,10)]]+[blade(x,8,0,16,12,'x') for x in [4,12]]
@@ -176,7 +158,7 @@ def plant_model(name,kind,season=0):
         mat=Image.new('RGBA',(32,32));q=ImageDraw.Draw(mat);rng=random.Random('meadow_mat')
         for n in range(370):
             x=rng.randrange(32);y=rng.randrange(32);q.line((x,y,x+1,y-2),fill=rng.choice(['#68834b','#809557','#9eac70']),width=2)
-        save(mat,'journey_meadow_mat');elements.append(horizontal(.15,'mat'))
+        save(paint.cel(mat),'journey_meadow_mat');elements.append(horizontal(.15,'mat'))
     elif kind in ['woodland_fern','bracken','amber_fern']:
         elements=[blade(8,8,.5,15,h,angle=a) for a,h in [(0,12),(45,14),(-45,13)]]+[blade(8,8,.5,15,11,'x')]
         elements.append(horizontal(3,'plant',1,15))

@@ -1,7 +1,9 @@
 """Opaque, tileable pixel-art turf. Three native model variants; six faces per block."""
 from pathlib import Path
 from PIL import Image, ImageDraw
-import json, math, random, re
+import json, math, random, re, sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from anime_paint import cel
 
 ROOT=Path(__file__).resolve().parent.parent
 A=ROOT/'src/main/resources/assets/logos_dimension'
@@ -136,9 +138,9 @@ def side_texture(key,group,season,variant,top,soil):
     return im
 
 biomes=re.findall(r'([A-Z_]+)\("([^\"]+)",0x([A-F0-9]+),0x([A-F0-9]+)',(ROOT/'src/main/java/dev/logos/dimension/cloudsea/CloudseaBiome.java').read_text(encoding='utf-8'))
-for group in BASE:save(soil_texture(group),'journey_turf_soil_'+group)
+for group in BASE:save(cel(soil_texture(group)),'journey_turf_soil_'+group)
 for key,title,ground,leaves in biomes:
-    group=next((g for g,keys in GROUPS.items() if key in keys),'meadow');bid='cloudsea_'+key.lower();soil=soil_texture(group)
+    group=next((g for g,keys in GROUPS.items() if key in keys),'meadow');bid='cloudsea_'+key.lower();soil=cel(soil_texture(group))
     states={}
     for season in range(4):
         variants=[]
@@ -146,6 +148,8 @@ for key,title,ground,leaves in biomes:
             suffix='' if variant==0 else '_v'+str(variant)
             name=f'{bid}_ground_{season}{suffix}';side=f'{bid}_side_{season}{suffix}'
             top=ground_texture(key,group,season,variant)
+            # 收成平涂色阶：暗处偏冷、亮处偏暖；雪地只提冷影，不整体加艳。
+            top=cel(top,step=5,gain=1.1,saturation=1.0 if group=='snow' else 1.14)
             save(top,name);save(side_texture(key,group,season,variant,top,soil),side)
             textures={'particle':tex(name),'top':tex(name),'side':tex(side),'soil':tex('journey_turf_soil_'+group)}
             faces={f:{'texture':'#top' if f=='up' else '#soil' if f=='down' else '#side','uv':[0,0,16,16],'cullface':f} for f in FACES}

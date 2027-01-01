@@ -66,6 +66,12 @@ for name in ['hamlet','town']:
             assert well[x,0,z]=='logos_dimension:journey_limestone'
             assert well[x,1,z]=='minecraft:water'
     assert sum(n=='minecraft:stripped_spruce_log' for n in well.values())==12
+# 换过屋面的房子，屋檐以上不该再剩灰黑的深板岩瓦；彩瓦必须与原构件同形。
+for house,tile,eave in [('gabled_house','brick',5),('garden_house','brick',10),('timber_house','brick',12),('reference_02','dark_prismarine',9),('stone_cottage','dark_prismarine',4)]:
+    for kind in ['house_','farm_']:
+        doc=templates[kind+house];roof=[doc['palette'][b['state']] for b in doc['blocks'] if b['pos'][1]>=eave]
+        assert not any('deepslate' in s['Name'] and s['Name'].endswith(('_stairs','_slab')) for s in roof),(kind+house,'grey roof left')
+        assert any(s['Name']=='minecraft:'+tile+'_stairs' and 'facing' in s['Properties'] for s in roof),(kind+house,'roof tiles missing')
 processor=json.loads((D/'worldgen/processor_list/settlement_preserve_void.json').read_text())
 assert processor['processors']==[{'processor_type':'minecraft:block_ignore','blocks':[{'Name':'minecraft:structure_void'}]}], 'AIR must not be ignored'
 assert wheat_seeds==28
