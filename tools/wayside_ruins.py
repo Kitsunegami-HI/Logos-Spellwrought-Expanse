@@ -6,6 +6,7 @@ import random
 import math
 from PIL import Image, ImageDraw
 from blueprint_nbt import write_structure
+import anime_paint as paint
 
 ROOT=Path(__file__).resolve().parent.parent
 R=ROOT/'src/main/resources';D=R/'data/logos_dimension';A=R/'assets/logos_dimension'
@@ -43,34 +44,38 @@ def tagged(namespace,kind,name,values):
 def art():
     textures=A/'textures/block/wayside';textures.mkdir(parents=True,exist_ok=True)
     for name in ['carved_stone','moss_stone','rune_tile']:
-        im=Image.new('RGBA',(16,16));q=ImageDraw.Draw(im);rng=random.Random(name)
-        for y in range(16):
-            for x in range(16):
-                n=rng.randrange(-7,8);base=(91,101,110)
-                q.point((x,y),fill=tuple(max(0,min(255,c+n)) for c in base)+(255,))
-        for y in [0,7,15]:q.line((0,y,15,y),fill='#3d4750');q.line((0,min(15,y+1),15,min(15,y+1)),fill='#87939a')
-        q.line((7,1,7,6),fill='#465059');q.line((2,9,2,14),fill='#465059');q.line((12,9,12,14),fill='#465059')
+        # 三种石料共用同一张砌块底：上沿受光、下沿落冷影，苔藓和刻纹再叠上去。
+        im=paint.masonry('wayside','#74879a',16,rows=2).convert('RGBA');q=ImageDraw.Draw(im);rng=random.Random(name)
         if name=='moss_stone':
-            for _ in range(25):
-                x=rng.randrange(16);y=rng.randrange(16);q.rectangle((x,y,min(15,x+rng.randrange(1,4)),min(15,y+1)),fill=rng.choice(['#54664d','#687756','#82916b']))
+            moss=paint.ramp('#7a9c4e')
+            for x in range(16):
+                for top,depth in [(0,2+(x*5+3)%4-(x%5==0)),(8,1+(x*7)%3)]:
+                    if top and 5<x<11:continue
+                    q.line((x,top,x,top+depth),fill=moss[2]);q.point((x,top),fill=moss[4 if x%3 else 3]);q.point((x,top+depth),fill=moss[1]);q.point((x,top+depth+1),fill=moss[0])
+            for x,y in [(7,11),(8,12),(9,11),(4,6)]:q.point((x,y),fill=moss[3])
         elif name=='rune_tile':
-            q.polygon([(8,2),(13,8),(8,13),(2,8)],outline='#a2b5ac');q.line((8,3,8,12),fill='#ccd7ba');q.line((4,8,11,8),fill='#ccd7ba');q.rectangle((7,6,9,9),fill='#d4ddb9')
+            glow=paint.ramp('#6fd8c8');halo=paint.ramp('#4f8d98')
+            q.polygon([(8,1),(14,8),(8,14),(1,8)],fill=halo[1],outline=halo[3]);q.polygon([(8,3),(12,8),(8,12),(3,8)],outline=glow[2])
+            q.line((8,4,8,11),fill=glow[3]);q.line((4,8,11,8),fill=glow[3]);q.rectangle((7,7,9,9),fill='#f4ffe6')
         else:
-            q.line((3,3,4,3,4,5),fill='#bec1ac');q.line((11,11,11,13,13,13),fill='#bec1ac')
+            cut=paint.ramp('#74879a')
+            for line in [(3,2,5,2,5,4),(10,11,10,13,13,13)]:
+                q.line(line,fill=cut[4]);q.line([v-1 if i%2 else v for i,v in enumerate(line)],fill=cut[0])
         im.save(textures/f'{name}.png')
         model={'parent':'minecraft:block/cube_all','textures':{'all':f'logos_dimension:block/wayside/{name}'}}
         write(A/f'models/block/wayside/{name}.json',model)
     im=Image.new('RGBA',(16,16));q=ImageDraw.Draw(im)
-    q.line([(5,15),(6,11),(9,8),(8,3),(11,0)],fill='#456647',width=2)
+    q.line([(5,15),(6,11),(9,8),(8,3),(11,0)],fill='#3f6a58',width=2)
+    q.line([(5,14),(6,10),(9,7),(8,3),(11,0)],fill='#6f9a55',width=1)
     for x,y in [(4,13),(10,10),(5,6),(11,3)]:
-        q.polygon([(x-3,y),(x,y-2),(x+2,y),(x,y+2)],fill='#7d9a69');q.point((x,y),fill='#b2c49a')
+        q.polygon([(x-3,y),(x,y-2),(x+2,y),(x,y+2)],fill='#79ad58');q.line((x-2,y,x,y-2),fill='#c6de86')
     for x,y in [(5,9),(11,4)]:
-        for dx,dy in [(-2,0),(2,0),(0,-2),(0,2)]:q.rectangle((x+dx-1,y+dy-1,x+dx+1,y+dy+1),fill='#e5eadc')
-        q.point((x,y),fill='#c9ad69')
+        for dx,dy in [(-2,0),(2,0),(0,-2),(0,2)]:q.rectangle((x+dx-1,y+dy-1,x+dx+1,y+dy+1),fill='#f3f1ff')
+        q.point((x,y+2),fill='#b9b6e6');q.point((x,y),fill='#ffcf5c')
     im.save(textures/'bloom_vine.png')
     flower=Image.new('RGBA',(16,16));q=ImageDraw.Draw(flower)
-    for box in [(5,0,10,7),(8,4,15,10),(5,8,10,15),(0,5,7,10)]:q.ellipse(box,fill='#e5eadb')
-    q.rectangle((6,6,9,9),fill='#bdbb80');q.point((7,6),fill='#ede1a8');flower.save(textures/'wall_flower.png')
+    for box in [(5,0,10,7),(8,4,15,10),(5,8,10,15),(0,5,7,10)]:q.ellipse(box,fill='#f3f1ff',outline='#c3bfec')
+    q.rectangle((6,6,9,9),fill='#f2b544');q.point((7,6),fill='#fff0a8');flower.save(textures/'wall_flower.png')
     faces=lambda tex:{f:{'texture':'#'+tex,'uv':[0,0,16,16]} for f in ['north','south']}
     vine={'parent':'minecraft:block/block','ambientocclusion':False,'render_type':'minecraft:cutout',
           'textures':{'vine':'logos_dimension:block/wayside/bloom_vine','flower':'logos_dimension:block/wayside/wall_flower','particle':'logos_dimension:block/wayside/bloom_vine'},
@@ -80,8 +85,10 @@ def art():
     # 上附着沿用侧面模型旋转，四面仍由原版藤蔓属性决定，失去墙体会脱落。
     parts=[{'when':{face:'true'},'apply':{'model':'logos_dimension:block/wayside/bloom_vine_side',**({'x':270} if face=='up' else {'y':angle})}} for face,angle in [('north',0),('east',90),('south',180),('west',270),('up',0)]]
     write(A/'blockstates/wayside_bloom_vine.json',{'multipart':parts})
-    lamp=Image.new('RGBA',(16,16),'#465653');q=ImageDraw.Draw(lamp)
-    q.rectangle((3,2,12,13),fill='#b4d7c4');q.rectangle((5,4,10,11),fill='#d3e5c9');q.line((2,0,2,15),fill='#788e80');q.line((13,0,13,15),fill='#788e80')
+    # 灯罩由芯部的暖白过渡到边缘的青，金属框左亮右暗。
+    lamp=Image.new('RGBA',(16,16),'#3f5f66');q=ImageDraw.Draw(lamp)
+    for inset,color in enumerate(['#7fd0bd','#a5e6cb','#d0f5d6','#f4ffe6']):q.rectangle((3+inset,2+inset,12-inset,13-inset),fill=color)
+    q.line((4,7,8,3),fill='#f4ffe6');q.line((2,0,2,15),fill='#9cc4b6');q.line((13,0,13,15),fill='#2f4858')
     lamp.save(textures/'jade_lamp.png')
     elements=[]
     def box(a,b,tex):elements.append({'from':a,'to':b,'faces':{f:{'texture':tex,'uv':[0,0,16,16]} for f in ['up','down','north','south','east','west']}})

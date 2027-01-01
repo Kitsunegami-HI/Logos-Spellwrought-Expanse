@@ -203,6 +203,7 @@
   "adaptation_counts": {
     "replaced_resource_blocks": 9,
     "removed_source_terrain": 2311,
+    "recolored_roof_blocks": 3370,
     "removed_structure_block": 2
   },
   "planned_houses": {

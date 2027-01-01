@@ -1,7 +1,9 @@
 """Individual wood families and dense inner leaf clusters. Closed backing; culled static details."""
 from pathlib import Path
 from PIL import Image,ImageDraw
-import json,math,random,re
+import json,math,random,re,sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from anime_paint import cel,wrapped
 
 ROOT=Path(__file__).resolve().parent.parent
 A=ROOT/'src/main/resources/assets/logos_dimension';D=ROOT/'src/main/resources/data/logos_dimension'
@@ -30,7 +32,7 @@ def bark(name,group,variant):
     for x in range(64):
         grain=math.sin(x*.65+variant)*5+math.sin(x*.21)*4
         for y in range(64):
-            noise=rng.choice([-2,-1,0,0,1,2]);tone=grain+math.sin(y*.12+x*.3)*2+noise
+            tone=grain+math.sin(y*.12+x*.3)*2
             im.putpixel((x,y),shade(base,tone))
     if group=='birch':
         for y in [4,17,31,46,59]:
@@ -86,22 +88,26 @@ def box(lo,hi,texture='bark',sides=SIDES,cull=None,uv=(0,0,16,16)):
 
 def leaf_inner(name,season,evergreen):
     original=Image.open(A/'textures/block'/f'{name}.png').convert('RGBA')
-    colors=[color[:3] for color in original.getdata() if color[3]>0]
+    # 里层叶片由暗到亮叠放，和外层同一套色阶；不再随机混色。
+    luma=lambda c:c[0]*.3+c[1]*.59+c[2]*.11
+    data=original.tobytes();colors=sorted({tuple(data[i:i+3]) for i in range(0,len(data),4) if data[i+3]},key=luma)
     rng=random.Random(name+'-inner');im=Image.new('RGBA',(32,32));q=ImageDraw.Draw(im)
     count=105 if season!=3 or evergreen else 68
     for n in range(count):
-        x=rng.randrange(-3,35);y=rng.randrange(-3,35);c=rng.choice(colors);w=rng.randrange(3,6)
-        q.polygon([(x-w,y),(x-1,y-3),(x+2,y-2),(x+w,y),(x+1,y+3),(x-2,y+2)],fill=c+(255,))
-        q.line((x-w+1,y,x+w-1,y),fill=shade(c,12)+(255,),width=1)
+        x=rng.randrange(32);y=rng.randrange(32);k=min(len(colors)-2,int(n/count*(len(colors)-1)));w=rng.randrange(3,6)
+        def leaf(x,y):
+            q.polygon([(x-w,y),(x-1,y-3),(x+2,y-2),(x+w,y),(x+1,y+3),(x-2,y+2)],fill=colors[k]+(255,))
+            q.line((x-w+1,y-1,x-1,y-3,x+2,y-2),fill=colors[k+1]+(255,),width=1)
+        wrapped(im,leaf,x,y)
     return im
 
 biomes=re.findall(r'([A-Z_]+)\("([^\"]+)",0x([A-F0-9]+),0x([A-F0-9]+)',(ROOT/'src/main/java/dev/logos/dimension/cloudsea/CloudseaBiome.java').read_text(encoding='utf-8'))
 zh=json.loads((A/'lang/zh_cn.json').read_text(encoding='utf-8'));en=json.loads((A/'lang/en_us.json').read_text(encoding='utf-8'))
 for key,title,g,l in biomes:
     bid='cloudsea_'+key.lower();name=bid+'_log';group=next((group for group,keys in GROUPS.items() if key in keys),'glade')
-    save(end_grain(name,group),name+'_end');variants={'axis=y':[],'axis=x':[],'axis=z':[]}
+    save(cel(end_grain(name,group),step=8),name+'_end');variants={'axis=y':[],'axis=x':[],'axis=z':[]}
     for variant in range(3):
-        suffix='' if variant==0 else '_v'+str(variant);model_name=name+suffix;save(bark(name,group,variant),model_name)
+        suffix='' if variant==0 else '_v'+str(variant);model_name=name+suffix;save(cel(bark(name,group,variant),step=8,gain=1.25),model_name)
         elements=[box([0,0,0],[16,16,16])]
         elements[0]['faces']['up']['texture']='#end';elements[0]['faces']['down']['texture']='#end'
         seed=sum(map(ord,key))+variant*11
