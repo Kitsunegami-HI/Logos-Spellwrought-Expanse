@@ -211,7 +211,7 @@ for bid,(count,pairs) in FOREST_FLOORS.items():
     forest_floor(bid+'_floor',floor_entries(pairs),count)
 
 # 平原群系的地表组合：与林地分开维护，一个一个群系做，避免一次改完分不清哪个
-# 群系的地表出了问题。长风草原以"风里的长草"为主：长草压过其它，野花只作点缀。
+# 群系的地表出了问题。长风草原在这里只出底稿，草浪与散草由最后运行的 changfeng_plains.py 覆盖。
 PLAINS_FLOORS={
  'cloudsea_silk_folds':(800,[('minecraft:tall_grass',64),('minecraft:short_grass',16),('logos_dimension:journey_meadow_grass_young',4),('minecraft:oxeye_daisy',6),('logos_dimension:journey_fireweed',4),('logos_dimension:journey_silver_anemone',4),('logos_dimension:journey_heather',2)]),
  # 野花草甸：野花压过草；原矮草位置改用原版短草，保留原有权重。

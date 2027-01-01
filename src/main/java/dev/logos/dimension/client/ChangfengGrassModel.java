@@ -23,20 +23,21 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import java.util.List;
 
 /**
- * 长风草皮上的原版短草与高草换成宽叶草簇。仍画进区块网格，光影包的阴影、光照和它自带的草摆动照常生效；
+ * 长风草皮上的原版短草与高草换成顺风倒伏的草簇：三种株型、三种摆法，叶梢全部朝下风（东），所以不再四向旋转。
+ * 仍画进区块网格，光影包的阴影、光照和它自带的草摆动照常生效；
  * 物品、破坏粒子和别处的草保留原模型。
  */
 @EventBusSubscriber(modid = LogosDimension.ID, value = Dist.CLIENT)
 public record ChangfengGrassModel(BlockStateModel original) implements BlockStateModel {
-    private record Form(int part, int variant, int rotation, StandaloneModelKey<BlockStateModel> key) {}
+    private record Form(int part, int variant, int layout, StandaloneModelKey<BlockStateModel> key) {}
     private static final List<Form> FORMS = forms();
     private static volatile List<BlockStateModel> blades = List.of();
 
     private static List<Form> forms() {
         var forms = new ArrayList<Form>();
-        for (int part = 0; part < 3; part++) for (int variant = 0; variant < 3; variant++) for (int rotation = 0; rotation < 4; rotation++) {
-            String name = "changfeng_" + part + "_" + variant + "_" + rotation;
-            forms.add(new Form(part, variant, rotation, new StandaloneModelKey<>(() -> name)));
+        for (int part = 0; part < 3; part++) for (int variant = 0; variant < 3; variant++) for (int layout = 0; layout < 3; layout++) {
+            String name = "changfeng_" + part + "_" + variant + "_" + layout;
+            forms.add(new Form(part, variant, layout, new StandaloneModelKey<>(() -> name)));
         }
         return List.copyOf(forms);
     }
@@ -44,9 +45,11 @@ public record ChangfengGrassModel(BlockStateModel original) implements BlockStat
     @SubscribeEvent static void register(ModelEvent.RegisterStandalone event) {
         for (var form : FORMS) {
             String name = form.part() == 0 ? "short_" + form.variant() : "tall_" + form.variant() + (form.part() == 1 ? "_lower" : "_upper");
-            var rotation = new net.minecraft.client.renderer.block.dispatch.Variant.SimpleModelState(com.mojang.math.Quadrant.R0,
-                    com.mojang.math.Quadrant.values()[form.rotation()], com.mojang.math.Quadrant.R0, false).asModelState();
-            event.register(form.key(), SimpleUnbakedStandaloneModel.blockStateModel(LogosDimension.id("block/changfeng/" + name), rotation));
+            name += "_" + form.layout();
+            // 倒伏方向画在模型里，这里一律不转。
+            var upright = new net.minecraft.client.renderer.block.dispatch.Variant.SimpleModelState(com.mojang.math.Quadrant.R0,
+                    com.mojang.math.Quadrant.R0, com.mojang.math.Quadrant.R0, false).asModelState();
+            event.register(form.key(), SimpleUnbakedStandaloneModel.blockStateModel(LogosDimension.id("block/changfeng/" + name), upright));
         }
     }
 
@@ -63,8 +66,8 @@ public record ChangfengGrassModel(BlockStateModel original) implements BlockStat
         BlockPos root = part == 2 ? pos.below() : pos;
         if (!level.getBlockState(root.below()).is(CloudseaBlocks.GROUND.get(CloudseaBiome.SILK_FOLDS).get())) return original;
         long seed = net.minecraft.util.Mth.getSeed(root.getX(), root.getY(), root.getZ());
-        int choice = Math.floorMod(seed, 12);
-        var model = blades.get(part * 12 + choice);
+        int choice = Math.floorMod(seed, 9);
+        var model = blades.get(part * 9 + choice);
         return model == null ? original : model;
     }
 

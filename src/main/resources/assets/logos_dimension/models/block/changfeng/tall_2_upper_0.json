@@ -3,8 +3,8 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "plant": "logos_dimension:block/changfeng/tall_0_lower",
-    "particle": "logos_dimension:block/changfeng/tall_0_lower"
+    "plant": "logos_dimension:block/changfeng/tall_2_upper",
+    "particle": "logos_dimension:block/changfeng/tall_2_upper"
   },
   "elements": [
     {
@@ -31,9 +31,9 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
             16,
+            0,
+            0,
             16
           ],
           "texture": "#plant",
@@ -75,9 +75,9 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
             16,
+            0,
+            0,
             16
           ],
           "texture": "#plant",
