@@ -51,6 +51,7 @@
     "logos_dimension:glacial_ice",
     "logos_dimension:stratified_ice",
     "logos_dimension:deep_glacial_ice",
-    "logos_dimension:glacial_till"
+    "logos_dimension:glacial_till",
+    "logos_dimension:dense_glacial_ice"
   ]
 }

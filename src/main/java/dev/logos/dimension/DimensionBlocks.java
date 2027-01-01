@@ -45,6 +45,9 @@ public final class DimensionBlocks {
     public static final DeferredBlock<dev.logos.dimension.block.GlacierIceBlock> GLACIAL_ICE = glacialIce("glacial_ice", false);
     public static final DeferredBlock<dev.logos.dimension.block.GlacierIceBlock> STRATIFIED_ICE = glacialIce("stratified_ice", false);
     public static final DeferredBlock<dev.logos.dimension.block.GlacierIceBlock> DEEP_GLACIAL_ICE = glacialIce("deep_glacial_ice", false);
+    /** 冰川内部被压实的不透明冰，性质对照原版浮冰：滑、不融化、精准采集才掉落。 */
+    public static final DeferredBlock<Block> DENSE_GLACIAL_ICE = item("dense_glacial_ice", BLOCKS.registerSimpleBlock("dense_glacial_ice",
+            p -> p.mapColor(MapColor.ICE).friction(.98f).strength(.5f).sound(SoundType.GLASS)));
     public static final DeferredBlock<Block> GLACIAL_TILL = solid("glacial_till", MapColor.COLOR_GRAY, 1.6f, SoundType.STONE);
     public static final DeferredBlock<Block> AMBER_SEEDS = item("amber_seeds", BLOCKS.registerSimpleBlock("amber_seeds",
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(.3f).sound(SoundType.GRASS).noOcclusion().noCollision().lightLevel(s -> 3)));

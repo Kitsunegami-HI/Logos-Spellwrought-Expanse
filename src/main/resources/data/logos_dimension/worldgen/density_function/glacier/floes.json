@@ -1,0 +1,86 @@
+{
+  "type": "minecraft:min",
+  "argument1": {
+    "type": "minecraft:cache_2d",
+    "argument": {
+      "type": "minecraft:min",
+      "argument1": {
+        "type": "minecraft:min",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:min",
+              "argument1": {
+                "type": "minecraft:abs",
+                "argument": {
+                  "type": "minecraft:noise",
+                  "noise": "logos_dimension:glacier_cross_crack",
+                  "xz_scale": 1,
+                  "y_scale": 0
+                }
+              },
+              "argument2": {
+                "type": "minecraft:abs",
+                "argument": {
+                  "type": "minecraft:noise",
+                  "noise": "logos_dimension:glacier_berg",
+                  "xz_scale": 1,
+                  "y_scale": 0
+                }
+              }
+            },
+            "argument2": -0.055
+          },
+          "argument2": 8
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:noise",
+              "noise": "logos_dimension:glacier_crevasse",
+              "xz_scale": 1,
+              "y_scale": 0
+            },
+            "argument2": 0.12
+          },
+          "argument2": 8
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:add",
+          "argument1": "logos_dimension:glacier/coast",
+          "argument2": -0.95
+        },
+        "argument2": 20
+      }
+    }
+  },
+  "argument2": {
+    "type": "minecraft:add",
+    "argument1": 2,
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:abs",
+        "argument": {
+          "type": "minecraft:add",
+          "argument1": 62,
+          "argument2": {
+            "type": "minecraft:y_clamped_gradient",
+            "from_y": -64,
+            "to_y": 320,
+            "from_value": 64,
+            "to_value": -320
+          }
+        }
+      },
+      "argument2": -1
+    }
+  }
+}

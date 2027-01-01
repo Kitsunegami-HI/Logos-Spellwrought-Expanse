@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:abs",
+    "argument": {
+      "type": "minecraft:noise",
+      "noise": "logos_dimension:glacier_flow",
+      "xz_scale": 1,
+      "y_scale": 0
+    }
+  }
+}

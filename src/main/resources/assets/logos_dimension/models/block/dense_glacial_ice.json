@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "logos_dimension:block/dense_glacial_ice",
+    "end": "logos_dimension:block/dense_glacial_ice_top"
+  }
+}
