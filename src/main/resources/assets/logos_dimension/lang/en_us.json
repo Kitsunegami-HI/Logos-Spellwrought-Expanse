@@ -2382,5 +2382,7 @@
   "item.logos_dimension.deep_glacial_ice": "Clear Blue Ice",
   "item.logos_dimension.glacial_till": "Glacial Till",
   "biome.logos_dimension.glacier_icefield": "Polar Icefield",
-  "biome.logos_dimension.glacier_coast": "Shattered Ice Coast"
+  "biome.logos_dimension.glacier_coast": "Shattered Ice Coast",
+  "block.logos_dimension.dense_glacial_ice": "Dense Glacial Ice",
+  "item.logos_dimension.dense_glacial_ice": "Dense Glacial Ice"
 }

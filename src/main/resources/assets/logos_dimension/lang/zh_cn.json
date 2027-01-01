@@ -2382,5 +2382,7 @@
   "item.logos_dimension.deep_glacial_ice": "澄蓝冰",
   "item.logos_dimension.glacial_till": "冰碛岩",
   "biome.logos_dimension.glacier_icefield": "极境冰原",
-  "biome.logos_dimension.glacier_coast": "破碎冰海"
+  "biome.logos_dimension.glacier_coast": "破碎冰海",
+  "block.logos_dimension.dense_glacial_ice": "致密冰",
+  "item.logos_dimension.dense_glacial_ice": "致密冰"
 }

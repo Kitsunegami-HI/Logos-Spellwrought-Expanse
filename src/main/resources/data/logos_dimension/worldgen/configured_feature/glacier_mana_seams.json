@@ -48,6 +48,15 @@
         "state": {
           "Name": "logos_dimension:magic_ice"
         }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "logos_dimension:dense_glacial_ice"
+        },
+        "state": {
+          "Name": "logos_dimension:magic_ice"
+        }
       }
     ]
   }

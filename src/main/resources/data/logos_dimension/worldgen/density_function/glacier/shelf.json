@@ -10,10 +10,23 @@
           "type": "minecraft:mul",
           "argument1": {
             "type": "minecraft:add",
-            "argument1": "logos_dimension:glacier/mass",
-            "argument2": 0.12
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": "logos_dimension:glacier/mass",
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:noise",
+                  "noise": "logos_dimension:glacier_cross_crack",
+                  "xz_scale": 1,
+                  "y_scale": 0
+                },
+                "argument2": 0.05
+              }
+            },
+            "argument2": 0.06
           },
-          "argument2": 9.523809523809524
+          "argument2": 40.00000000000001
         },
         "min": 0,
         "max": 1
@@ -24,10 +37,23 @@
           "type": "minecraft:mul",
           "argument1": {
             "type": "minecraft:add",
-            "argument1": "logos_dimension:glacier/mass",
-            "argument2": 0.12
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": "logos_dimension:glacier/mass",
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:noise",
+                  "noise": "logos_dimension:glacier_cross_crack",
+                  "xz_scale": 1,
+                  "y_scale": 0
+                },
+                "argument2": 0.05
+              }
+            },
+            "argument2": 0.06
           },
-          "argument2": 9.523809523809524
+          "argument2": 40.00000000000001
         },
         "min": 0,
         "max": 1
@@ -44,10 +70,23 @@
             "type": "minecraft:mul",
             "argument1": {
               "type": "minecraft:add",
-              "argument1": "logos_dimension:glacier/mass",
-              "argument2": 0.12
+              "argument1": {
+                "type": "minecraft:add",
+                "argument1": "logos_dimension:glacier/mass",
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:noise",
+                    "noise": "logos_dimension:glacier_cross_crack",
+                    "xz_scale": 1,
+                    "y_scale": 0
+                  },
+                  "argument2": 0.05
+                }
+              },
+              "argument2": 0.06
             },
-            "argument2": 9.523809523809524
+            "argument2": 40.00000000000001
           },
           "min": 0,
           "max": 1

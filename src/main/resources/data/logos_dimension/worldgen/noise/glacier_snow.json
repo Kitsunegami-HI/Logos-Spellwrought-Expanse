@@ -1,7 +1,8 @@
 {
-  "firstOctave": -5,
+  "firstOctave": -7,
   "amplitudes": [
     1,
+    0.3,
     0.2
   ]
 }

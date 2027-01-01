@@ -267,23 +267,28 @@ public final class GlacierGameTests {
             double w = net.minecraft.world.level.biome.Climate.unquantizeCoord(climate.weirdness());
             if (c < .66 || e > -.42 || !(t <= -.74 || t <= -.35 && Math.abs(w) >= .27)) continue;
             int y = generator.getBaseHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
-            if (y < 90) continue;
+            // 高处是岩壁；取谷底冰舌的高度，才能检查冰体分层。
+            if (y < 90 || y > 125) continue;
             var biome = generator.getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, sampler);
             if (biome.is(Glacier.BIOMES)) { at = new BlockPos(x, y, z); break search; }
         }
         h.assertTrue(at != null, "无法定位自然山地冰川");
-        int packed = 0, blue = 0, magic = 0;
+        int packed = 0, blue = 0, magic = 0, dense = 0, clear = 0, thinSnow = 0;
         for (int x = -24; x <= 24; x += 4) for (int z = -24; z <= 24; z += 4) for (int y = 59; y < 256; y++) {
             var pos = new BlockPos(at.getX() + x, y, at.getZ() + z);
             if (!level.getBiome(pos).is(Glacier.BIOMES)) continue;
             var b = level.getBlockState(pos);
+            if (b.is(DimensionBlocks.DENSE_GLACIAL_ICE.get())) dense++;
+            if (b.is(Blocks.SNOW)) thinSnow++;
             if (b.is(Blocks.PACKED_ICE)) packed++;
             if (b.is(Blocks.BLUE_ICE)) blue++;
             if (b.is(DimensionBlocks.MAGIC_ICE.get())) magic++;
-            if (b.is(DimensionBlocks.GLACIAL_ICE.get()) || b.is(DimensionBlocks.STRATIFIED_ICE.get()) || b.is(DimensionBlocks.DEEP_GLACIAL_ICE.get())) blue++;
+            if (b.is(DimensionBlocks.GLACIAL_ICE.get()) || b.is(DimensionBlocks.STRATIFIED_ICE.get()) || b.is(DimensionBlocks.DEEP_GLACIAL_ICE.get())) clear++;
         }
-        System.out.println("GLACIER_SAMPLE " + at + " packed=" + packed + " blue=" + blue + " magic=" + magic);
-        h.assertTrue(packed + blue > 40, "自然冰川没有原版浮冰与蓝冰主体");
+        System.out.println("GLACIER_SAMPLE " + at + " packed=" + packed + " blue=" + blue + " magic=" + magic + " dense=" + dense + " clear=" + clear + " thinSnow=" + thinSnow);
+        h.assertTrue(dense + clear > 40, "自然冰川没有成片冰体");
+        h.assertTrue(dense > clear, "冰川内部应是不透明的致密冰，透明冰只做表层");
+        h.assertTrue(thinSnow == 0, "薄雪层替换了地面方块，会在冰面上挖出浅坑");
         h.succeed();
     }
 

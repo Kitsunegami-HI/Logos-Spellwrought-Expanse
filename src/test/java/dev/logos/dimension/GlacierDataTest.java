@@ -53,7 +53,7 @@ class GlacierDataTest {
         assertEquals("minecraft:ore", cf.get("type").getAsString());
         for (var target : cf.getAsJsonObject("config").getAsJsonArray("targets")) {
             var t = target.getAsJsonObject();
-            assertTrue(java.util.Set.of("minecraft:packed_ice", "minecraft:blue_ice", "logos_dimension:glacial_ice", "logos_dimension:stratified_ice", "logos_dimension:deep_glacial_ice").contains(t.getAsJsonObject("target").get("block").getAsString()));
+            assertTrue(java.util.Set.of("minecraft:packed_ice", "minecraft:blue_ice", "logos_dimension:glacial_ice", "logos_dimension:stratified_ice", "logos_dimension:deep_glacial_ice", "logos_dimension:dense_glacial_ice").contains(t.getAsJsonObject("target").get("block").getAsString()));
             assertEquals("logos_dimension:magic_ice", t.getAsJsonObject("state").get("Name").getAsString());
         }
         var placement = json("data/logos_dimension/worldgen/placed_feature/glacier_mana_seams.json").getAsJsonArray("placement");
@@ -82,6 +82,32 @@ class GlacierDataTest {
         }
         var tags = json("data/logos_dimension/tags/worldgen/biome/glacial_biomes.json").getAsJsonArray("values");
         assertEquals(3, tags.size(), "冰海、冰原与山谷冰川都需要原版冻结");
+    }
+
+    /** 透明冰只能是表层：冰芯不透明；雪必须是整块，薄雪层会替换地面并留下浅坑。 */
+    @Test void clearIceIsOnlyASkinOverDenseIce() throws Exception {
+        var sequence = json("data/logos_dimension/worldgen/noise_settings/journey.json").getAsJsonObject("surface_rule").getAsJsonArray("sequence");
+        int found = 0;
+        for (var e : sequence) {
+            var rule = e.getAsJsonObject();
+            if (!rule.has("if_true") || !rule.getAsJsonObject("if_true").has("biome_is")) continue;
+            String biome = rule.getAsJsonObject("if_true").get("biome_is").toString();
+            if (!biome.contains("glacier_") && !biome.contains(BIOME)) continue;
+            found++;
+            String text = rule.toString();
+            assertFalse(text.contains("\"minecraft:snow\""), biome + " 又用了薄雪层");
+            assertTrue(text.contains("minecraft:above_preliminary_surface"), biome + " 的裂隙与冰洞会积雪");
+            var ice = rule.getAsJsonObject("then_run").getAsJsonArray("sequence").get(0).getAsJsonObject().getAsJsonObject("then_run").getAsJsonArray("sequence");
+            var core = ice.get(ice.size() - 1).getAsJsonObject();
+            assertEquals("logos_dimension:dense_glacial_ice", core.getAsJsonObject("result_state").get("Name").getAsString());
+        }
+        assertEquals(3, found);
+        try (var in = getClass().getResourceAsStream("/assets/logos_dimension/textures/block/dense_glacial_ice.png")) {
+            assertNotNull(in);
+            var image = ImageIO.read(in);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) assertEquals(255, image.getRGB(x, y) >>> 24);
+        }
+        assertFalse(json("assets/logos_dimension/models/block/dense_glacial_ice.json").has("render_type"));
     }
 
     @Test void manaIceIsTransparentSixFaceCubeWithSixteenPixelAnimation() throws Exception {

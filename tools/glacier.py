@@ -77,24 +77,33 @@ def worldgen():
     def above(y):
         return {'type': 'minecraft:y_above', 'anchor': {'absolute': y}, 'surface_depth_multiplier': 0, 'add_stone_depth': False}
     def negate(condition): return {'type': 'minecraft:not', 'invert': condition}
+    def seq_of(*rules): return {'type': 'minecraft:sequence', 'sequence': list(rules)}
+    # 原地表线以下约六格就不算露天：裂隙深处和融水洞因此不积雪，露出更蓝的冰。
+    open_air = {'type': 'minecraft:above_preliminary_surface'}
+    steep = {'type': 'minecraft:steep'}
+    till = block('logos_dimension:glacial_till')
+    rubble = when(threshold('logos_dimension:glacier_ice_grain', .12), block('minecraft:gravel'))
+    rock_rubble = when(threshold('logos_dimension:glacier_ice_grain', .25), block('minecraft:tuff'))
+    flow = 'logos_dimension:glacier_flow'
+    def beyond(width): return negate(threshold(flow, -width, width))
     rules = []
-    for bid, snow_level in [(BIOME, .02), (ICEFIELD, .07), (COAST, .12)]:
-        # 雪堆从一层薄雪逐渐增厚；边缘不再是一格高的纯白断面，冰面与雪地共享连续的地形。
-        drift = {'type': 'minecraft:sequence', 'sequence': [
-            when(threshold('logos_dimension:glacier_snow', snow_level + .21), block('minecraft:snow_block')),
-            when(threshold('logos_dimension:glacier_snow', snow_level + .14), block('minecraft:snow', layers=6)),
-            when(threshold('logos_dimension:glacier_snow', snow_level + .07), block('minecraft:snow', layers=3)),
-            when(threshold('logos_dimension:glacier_snow', snow_level), block('minecraft:snow', layers=1))]}
-        snow = when(depth(0), when(negate({'type': 'minecraft:steep'}), drift))
-        choices = [snow]
+    for bid, snow_level, rock, ice_floor in [(BIOME, 0, .24, 65), (ICEFIELD, -.15, .5, 65), (COAST, -.1, None, 48)]:
+        def snow(level):
+            return when(open_air, when(depth(1), when(negate(steep), when(threshold('logos_dimension:glacier_snow', level), block('minecraft:snow_block')))))
+        choices = []
+        if rock: choices.append(when(beyond(rock), seq_of(snow(-.05), rock_rubble, till)))
         if bid == BIOME:
-            choices += [when(above(135), when(negate(threshold('logos_dimension:glacier_flow', -.33, .33)), block('logos_dimension:glacial_till')))]
+            # 侧碛贴着岩壁，中碛顺着冰舌中线断续延伸；都只是压在冰面上的一薄层碎石。
+            medial = when(threshold(flow, -.014, .014), when(threshold('logos_dimension:glacier_moraine', 0), seq_of(rubble, till)))
+            choices.append(when(open_air, when(depth(1), seq_of(when(beyond(.205), seq_of(rubble, till)), medial))))
+        # 雪与冰齐平：地表规则只能替换地面本身，用薄雪层会把冰面挖出一圈浅坑。雪和净冰之间用泛白的气泡冰过渡。
         choices += [
-            when(threshold('logos_dimension:glacier_crevasse', -.026, .026), block('logos_dimension:deep_glacial_ice')),
-            when(threshold('logos_dimension:glacier_ice_grain', .23), block('logos_dimension:stratified_ice')),
-            block('logos_dimension:glacial_ice')]
-        ice = when(above(65), {'type': 'minecraft:sequence', 'sequence': choices})
-        rules.append(when({'type': 'minecraft:biome', 'biome_is': [bid]}, {'type': 'minecraft:sequence', 'sequence': [ice, block('logos_dimension:glacial_till')]}))
+            snow(snow_level),
+            when(open_air, when(depth(1), when(threshold('logos_dimension:glacier_snow', snow_level - .1), block('logos_dimension:stratified_ice')))),
+            when(depth(2), seq_of(when(open_air, block('logos_dimension:glacial_ice')), block('logos_dimension:deep_glacial_ice'))),
+            # 透明冰只做表面三格，下面是不透明的致密冰；否则整座冰川像空心玻璃壳。
+            block('logos_dimension:dense_glacial_ice')]
+        rules.append(when({'type': 'minecraft:biome', 'biome_is': [bid]}, seq_of(when(above(ice_floor), seq_of(*choices)), till)))
     seq = settings['surface_rule']['sequence']
     def glacier_rule(rule):
         if set(rule.get('if_true', {}).get('biome_is', [])) & set(BIOMES): return True
@@ -111,10 +120,10 @@ def worldgen():
     write(D / 'worldgen/configured_feature/glacier_mana_seams.json', {
         'type': 'minecraft:ore', 'config': {'size': 9, 'discard_chance_on_air_exposure': 0,
         'targets': [{'target': {'predicate_type': 'minecraft:block_match', 'block': ice},
-                     'state': {'Name': 'logos_dimension:magic_ice'}} for ice in ['minecraft:packed_ice', 'minecraft:blue_ice', 'logos_dimension:glacial_ice', 'logos_dimension:stratified_ice', 'logos_dimension:deep_glacial_ice']]}})
+                     'state': {'Name': 'logos_dimension:magic_ice'}} for ice in ['minecraft:packed_ice', 'minecraft:blue_ice', 'logos_dimension:glacial_ice', 'logos_dimension:stratified_ice', 'logos_dimension:deep_glacial_ice', 'logos_dimension:dense_glacial_ice']]}})
     write(D / 'worldgen/placed_feature/glacier_mana_seams.json', {
         'feature': 'logos_dimension:glacier_mana_seams', 'placement': [
-            {'type': 'minecraft:count', 'count': 7}, {'type': 'minecraft:in_square'},
+            {'type': 'minecraft:count', 'count': 4}, {'type': 'minecraft:in_square'},
             {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': 68}, 'max_inclusive': {'absolute': 175}}},
             {'type': 'minecraft:biome'}]})
     write(D / 'tags/worldgen/biome/glacial_biomes.json', {'replace': False, 'values': BIOMES})
